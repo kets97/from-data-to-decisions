@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Ketki Kulkarni — From Data to Decision-Ready Tools</title>
+<style>
+  :root{
+    --bg:#F6F4EF;
+    --surface:#FFFFFF;
+    --ink:#17323C;
+    --muted:#6B6B60;
+    --navy:#1B4B5A;
+    --navy-deep:#123039;
+    --teal-light:#DCEEF2;
+    --teal-med:#2E86A6;
+    --border:#E4E0D6;
+    --tan-bg:#F3E7D6;   --tan-ink:#8A5A2B;
+    --blue-bg:#D9ECF7;  --blue-ink:#156082;
+    --purple-bg:#EEE1F3;--purple-ink:#7B2C82;
+    --green-bg:#E1F3E1; --green-ink:#1F7A3D;
+    --font-display: Georgia, Cambria, 'Times New Roman', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:var(--teal-med); }
+  .wrap{ max-width:1120px; margin:0 auto; padding:0 28px; }
+
+  /* ---------- Header ---------- */
+  header{ padding:56px 0 40px; border-bottom:1px solid var(--border); }
+  .eyebrow{
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--teal-med); font-weight:600; margin-bottom:10px;
+  }
+  h1{
+    font-family:var(--font-display); font-weight:700; font-size:2.5rem;
+    color:var(--navy-deep); margin:0 0 14px; letter-spacing:-0.01em;
+  }
+  .lede{ font-size:1.15rem; max-width:660px; color:var(--ink); }
+  .lede strong{ color:var(--navy); }
+  .meta-line{ margin-top:18px; font-size:13px; color:var(--muted); font-style:italic; }
+
+  /* ---------- Section shells ---------- */
+  section{ padding:52px 0; border-bottom:1px solid var(--border); }
+  section:last-of-type{ border-bottom:none; }
+  .section-head{ margin-bottom:30px; }
+  .section-head h2{ font-family:var(--font-display); font-size:1.7rem; color:var(--navy-deep); margin:0 0 8px; }
+  .section-head p{ color:var(--muted); max-width:660px; margin:0; }
+
+  /* ---------- Process wheel ---------- */
+  .framework-line{
+    background:var(--teal-light); border-left:3px solid var(--teal-med);
+    padding:14px 18px; border-radius:4px; font-size:15px; margin-bottom:34px; max-width:720px;
+  }
+  .stage-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stage{
+    border-radius:10px; padding:18px 16px 16px; cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease; user-select:none;
+  }
+  .stage:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(23,50,60,.10); }
+  .stage.open{ box-shadow:0 6px 18px rgba(23,50,60,.14); }
+  .stage .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:26px; height:26px; border-radius:50%; background:currentColor; color:#fff;
+    font-weight:700; font-size:13px; margin-bottom:10px;
+  }
+  .stage h3{ margin:0 0 6px; font-size:15px; }
+  .stage p.detail{
+    font-size:13.5px; margin:10px 0 0; line-height:1.5;
+    max-height:0; overflow:hidden; opacity:0;
+    transition:max-height .25s ease, opacity .2s ease, margin .2s ease;
+  }
+  .stage.open p.detail{ max-height:160px; opacity:1; }
+  .stage.tan{ background:var(--tan-bg); color:var(--tan-ink); }
+  .stage.blue{ background:var(--blue-bg); color:var(--blue-ink); }
+  .stage.purple{ background:var(--purple-bg); color:var(--purple-ink); }
+  .stage.green{ background:var(--green-bg); color:var(--green-ink); }
+
+  .wheel-arrow{ text-align:center; color:var(--muted); font-size:22px; margin:14px 0; }
+
+  .loop-cluster{ display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:6px; }
+  .loop-node{
+    background:var(--teal-light); border:1px solid var(--teal-med); border-radius:12px;
+    padding:16px 20px; width:220px; cursor:pointer; text-align:center;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .loop-node:hover{ transform:translateY(-2px); box-shadow:0 6px 16px rgba(23,50,60,.10); }
+  .loop-node h4{ margin:0 0 4px; color:var(--navy-deep); font-size:15px; }
+  .loop-node .sub{ font-size:12.5px; color:var(--muted); font-style:italic; }
+  .loop-node p.detail{
+    font-size:13px; margin:10px 0 0; text-align:left; line-height:1.5;
+    max-height:0; overflow:hidden; opacity:0;
+    transition:max-height .25s ease, opacity .2s ease;
+  }
+  .loop-node.open p.detail{ max-height:140px; opacity:1; }
+  .loop-caption{ text-align:center; margin-top:22px; font-style:italic; color:var(--navy); font-weight:600; font-size:14.5px; }
+
+  /* ---------- Legend ---------- */
+  .legend{ display:flex; gap:22px; flex-wrap:wrap; align-items:center; margin-bottom:26px; font-size:13px; color:var(--muted); }
+  .legend .item{ display:flex; align-items:center; gap:7px; }
+  .dot{ width:13px; height:13px; border-radius:50%; display:inline-block; }
+  .dot.led{ background:var(--navy); }
+  .dot.guide{ background:#fff; border:1.6px solid var(--navy); }
+  .dot.collab{ position:relative; width:18px; }
+  .dot.collab::before, .dot.collab::after{ content:''; position:absolute; width:12px; height:12px; border-radius:50%; top:0; }
+  .dot.collab::before{ background:var(--navy); left:0; }
+  .dot.collab::after{ background:var(--teal-med); left:6px; }
+
+  /* ---------- Project cards ---------- */
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; align-items:start; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .card-head{ background:var(--navy); color:#fff; padding:16px 20px; }
+  .card-head h3{ margin:0 0 4px; font-family:var(--font-display); font-size:1.15rem; }
+  .card-head .org{ font-size:12px; opacity:.85; font-style:italic; }
+  .card-body{ padding:18px 20px 22px; }
+  .indicator-box{ background:var(--teal-light); border-radius:8px; padding:12px 14px; margin-bottom:16px; }
+  .indicator-box .label{ font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--teal-med); font-weight:700; margin-bottom:4px; }
+  .indicator-box .value{ font-size:13.5px; font-weight:600; color:var(--navy-deep); }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .tag{ font-size:11px; background:var(--bg); border:1px solid var(--border); padding:3px 9px; border-radius:20px; color:var(--muted); }
+  .phase-list{ list-style:none; margin:0 0 16px; padding:0; }
+  .phase-list li{ display:flex; gap:9px; align-items:flex-start; margin-bottom:8px; font-size:13px; }
+  .phase-list .dot{ margin-top:3px; flex:0 0 auto; }
+  .card-links{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .btn{ display:inline-block; background:var(--navy); color:#fff; text-decoration:none; padding:8px 14px; border-radius:6px; font-size:13px; font-weight:600; }
+  .btn.secondary{ background:transparent; color:var(--navy); border:1px solid var(--navy); }
+  .proto-note{ font-size:11px; color:var(--muted); font-style:italic; margin-top:10px; }
+  .card video{ width:100%; border-radius:8px; margin-bottom:12px; background:#000; display:block; }
+  .stat-headline{ display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+  .stat-headline .big{ font-family:var(--font-display); font-size:1.6rem; color:var(--navy-deep); font-weight:700; }
+  .stat-headline .cap{ font-size:12px; color:var(--muted); }
+
+  .grants-toggle{ margin-top:2px; margin-bottom:16px; }
+  .grants-toggle summary{
+    cursor:pointer; font-size:12.5px; color:var(--teal-med); font-weight:600; list-style:none;
+  }
+  .grants-toggle summary::-webkit-details-marker{ display:none; }
+  .grants-toggle summary:before{ content:'+ '; }
+  .grants-toggle[open] summary:before{ content:'– '; }
+  .grant-table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+  .grant-table th, .grant-table td{ text-align:left; padding:5px 6px; border-bottom:1px solid var(--border); }
+  .grant-table th{ color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em; }
+  .role-pi{ color:var(--navy); font-weight:700; }
+  .role-contrib{ color:var(--muted); }
+
+  /* ---------- Extra example (Singapore) ---------- */
+  .extra{ margin-top:24px; border:1px dashed var(--border); border-radius:10px; overflow:hidden; }
+  .extra summary{ cursor:pointer; padding:14px 20px; font-weight:600; color:var(--navy); list-style:none; display:flex; align-items:center; gap:8px; }
+  .extra summary::-webkit-details-marker{ display:none; }
+  .extra summary:before{ content:'+'; font-size:18px; color:var(--teal-med); }
+  .extra[open] summary:before{ content:'–'; }
+  .extra-body{ padding:0 20px 20px; }
+
+  /* ---------- Project management section ---------- */
+  .pm-note{ font-size:13.5px; color:var(--muted); margin-bottom:28px; max-width:700px; }
+  .pm-columns{ display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; margin-bottom:34px; }
+  .pm-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+  .pm-cat{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+  .pm-cat h4{ margin:0 0 8px; font-size:14.5px; color:var(--navy-deep); }
+  .pm-cat ul{ margin:0; padding-left:18px; font-size:13px; color:var(--ink); }
+  .pm-cat li{ margin-bottom:4px; }
+
+  .pm-right-col{ display:flex; flex-direction:column; gap:18px; }
+  .toolkit-panel{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px 18px; }
+  .toolkit-panel h4{ margin:0 0 8px; font-size:14.5px; color:var(--navy-deep); }
+  .tool-list-stacked{ display:flex; flex-direction:column; gap:12px; }
+  .tool-list-stacked .tool-card{ background:var(--teal-light); border-radius:10px; padding:12px 14px; }
+  .tool-list-stacked .name{ font-weight:700; font-size:13px; color:var(--navy-deep); margin-bottom:3px; }
+  .tool-list-stacked .desc{ font-size:12px; color:var(--ink); margin-bottom:8px; }
+  .tool-list-stacked a{ font-size:12px; font-weight:600; }
+
+  #toolkit .tool-table{ background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+  #toolkit .tool-table td{ padding:12px 16px; }
+  #toolkit .tname{ width:180px; }
+
+  .tool-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .tool-table td{ padding:8px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .tool-table tr:last-child td{ border-bottom:none; }
+  .tool-table .tname{ font-weight:700; color:var(--navy); white-space:nowrap; padding-right:14px; }
+  .tool-table .tuse{ color:var(--ink); }
+
+  .pm-sub h3{ font-family:var(--font-display); font-size:1.2rem; color:var(--navy-deep); margin:0 0 10px; }
+  .tool-card{ background:var(--teal-light); border-radius:10px; padding:14px 16px; }
+  .tool-card .name{ font-weight:700; font-size:13.5px; color:var(--navy-deep); margin-bottom:4px; }
+  .tool-card .desc{ font-size:12.5px; color:var(--ink); margin-bottom:10px; }
+  .tool-card a{ font-size:12.5px; font-weight:600; }
+
+  .diss-panel{ margin-top:22px; background:var(--teal-light); border-radius:10px; padding:16px 18px; }
+  .diss-panel h4{ margin:0 0 10px; font-size:13.5px; color:var(--navy-deep); }
+  .diss-list{ list-style:none; margin:0; padding:0; }
+  .diss-list li{ margin-bottom:8px; font-size:13.5px; }
+
+  /* ---------- Track record ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .stat{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; text-align:center; }
+  .stat .n{ font-family:var(--font-display); font-size:1.7rem; color:var(--navy-deep); font-weight:700; }
+  .stat .d{ font-size:12.5px; color:var(--muted); margin-top:4px; }
+
+  footer{ padding:36px 0 60px; font-size:12.5px; color:var(--muted); }
+  footer a{ color:var(--navy); }
+
+  @media (max-width:900px){
+    .cards{ grid-template-columns:1fr; }
+    .pm-grid{ grid-template-columns:1fr; }
+    .pm-columns{ grid-template-columns:1fr; }
+    .tool-list{ grid-template-columns:1fr; }
+  }
+  @media (max-width:820px){
+    .stage-row{ grid-template-columns:1fr 1fr; }
+    .stats{ grid-template-columns:1fr 1fr; }
+    h1{ font-size:2rem; }
+  }
+
+  :focus-visible{ outline:2px solid var(--teal-med); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Ketki Kulkarni · Prepared for Deakin Faculty of Business and Law</div>
+    <h1>From Data to Decision-Ready Tools</h1>
+    <p class="lede">I don't build indicators alone. <strong>I build the framework, then work with domain experts to get the indicators right</strong> — turning fragmented, multi-source data into structured, decision-ready measures that stakeholders can actually use.</p>
+    <p class="meta-line">Built after our screening conversation, using the same tools I'd use on the job.</p>
+  </header>
+
+  <section id="wheel">
+    <div class="section-head">
+      <h2>My process</h2>
+      <p>Click any stage to see how it plays out in practice. It's iterative, not strictly linear — the loop at the bottom repeats until the indicator holds up.</p>
+    </div>
+
+    <div class="stage-row" id="stageRow">
+      <div class="stage tan" data-detail="What will it be used for? Who's the audience — does that call for a table, a dashboard, or a standalone tool? I like to be part of the conversation about the platform it'll live in, not just hand off a number.">
+        <span class="num">1</span>
+        <h3>Define purpose &amp; audience</h3>
+        <p class="detail"></p>
+      </div>
+      <div class="stage blue" data-detail="Before building anything, I look at similar studies and existing approaches — what's already been tried, what worked, and what I can build on rather than reinvent.">
+        <span class="num">2</span>
+        <h3>Scan the landscape</h3>
+        <p class="detail"></p>
+      </div>
+      <div class="stage purple" data-detail="I map available sources and assess quality: what's missing, how much cleaning is needed, how reliable it is, and where it needs more evidence behind it. Qualitative and quantitative, structured and unstructured — a mixed bag, by design.">
+        <span class="num">3</span>
+        <h3>Assess data readiness</h3>
+        <p class="detail"></p>
+      </div>
+      <div class="stage green" data-detail="I'm not a subject-matter expert across every domain I work in — so I identify the right specialists early and bring them in to guide the design, not just review it at the end.">
+        <span class="num">4</span>
+        <h3>Bring in the right experts</h3>
+        <p class="detail"></p>
+      </div>
+    </div>
+
+    <div class="wheel-arrow">&#8595;</div>
+
+    <div class="loop-cluster" id="loopCluster">
+      <div class="loop-node" data-detail="Regular working sessions with domain experts — sharing draft indicators, fine-tuning definitions and thresholds together until they hold up to scrutiny.">
+        <h4>Collaborate</h4>
+        <div class="sub">Share &amp; fine-tune ideas</div>
+        <p class="detail"></p>
+      </div>
+      <div class="loop-node" data-detail="Coming up with strategies to test whether the indicator actually works — against real outcomes, expert judgement, or held-out data — not just assuming the model is right.">
+        <h4>Verify</h4>
+        <div class="sub">Test effectiveness</div>
+        <p class="detail"></p>
+      </div>
+      <div class="loop-node" data-detail="Staying creative: is there something unique we can add that captures more of the real effect — an overlooked driver, a better aggregation, a new data source?">
+        <h4>Innovate</h4>
+        <div class="sub">Add something unique</div>
+        <p class="detail"></p>
+      </div>
+    </div>
+    <p class="loop-caption">Repeated until the indicator is robust, useful, and validated.</p>
+  </section>
+
+  <section id="projects">
+    <div class="section-head">
+      <h2>Projects, in depth</h2>
+      <p>Contribution markers show where I led, where it was genuinely collaborative, and where I stepped back and let specialists execute.</p>
+    </div>
+
+    <div class="legend">
+      <span class="item"><span class="dot led"></span> Led</span>
+      <span class="item"><span class="dot collab"></span> Collaborative</span>
+      <span class="item"><span class="dot guide"></span> Guidance only</span>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-head">
+          <h3>ReMuNet</h3>
+          <div class="org">Hanken School of Economics · EU Horizon · 2023–2026</div>
+        </div>
+        <div class="card-body">
+          <div class="indicator-box">
+            <div class="label">Indicator designed</div>
+            <div class="value">Multi-tier disruption risk indicator: event severity &rarr; node/link risk &rarr; regional risk score</div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">news agencies</span>
+            <span class="tag">authority reports</span>
+            <span class="tag">trade press</span>
+            <span class="tag">expert interviews</span>
+            <span class="tag">humanitarian data</span>
+          </div>
+          <ul class="phase-list">
+            <li><span class="dot led"></span> Stakeholder interviews &amp; event scoping</li>
+            <li><span class="dot led"></span> Data collection, verification &amp; dataset unification</li>
+            <li><span class="dot led"></span> Severity &amp; risk indicator design (event &rarr; node &rarr; regional)</li>
+            <li><span class="dot collab"></span> Refinement with expert input (e.g. conflict dynamics)</li>
+            <li><span class="dot led"></span> Tool build: Excel lookup &rarr; interactive HTML</li>
+          </ul>
+          <div class="card-links">
+            <a class="btn" href="remunet_dashboard_v2.html" target="_blank" rel="noopener">Open live dashboard &#8599;</a>
+            <a class="btn secondary" href="https://remunet-project.eu/turning-disruption-history-into-route-risk-scores/" target="_blank" rel="noopener">Read the write-up &#8599;</a>
+          </div>
+          <p class="proto-note">Prototype-grade — built to test and communicate ideas, not a production system.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Winter Navigation</h3>
+          <div class="org">Aalto University · WinterSim / SIMNAV / DECIDE · 2019–2023</div>
+        </div>
+        <div class="card-body">
+          <div class="indicator-box">
+            <div class="label">Indicators co-designed</div>
+            <div class="value">Equivalent ice thickness &amp; equivalent ice volume — reducing complex ice data into a single decision-ready value</div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">AIS data</span>
+            <span class="tag">ice condition data</span>
+            <span class="tag">vessel schedules</span>
+            <span class="tag">meteorological data</span>
+            <span class="tag">stakeholder interviews</span>
+          </div>
+          <ul class="phase-list">
+            <li><span class="dot led"></span> Data requirements &amp; modelling workflow design</li>
+            <li><span class="dot guide"></span> Data sourcing &amp; cleaning (ice, vessel data)</li>
+            <li><span class="dot collab"></span> Ice indicator design, with ice researchers</li>
+            <li><span class="dot collab"></span> Vessel performance parameters (hull, speed response)</li>
+            <li><span class="dot led"></span> Validation &amp; stakeholder translation</li>
+          </ul>
+
+          <div class="stat-headline"><span class="big">&euro;588,483</span><span class="cap">across 6 grants, 2020&ndash;2025</span></div>
+          <details class="grants-toggle">
+            <summary>Show grant breakdown</summary>
+            <table class="grant-table">
+              <tr><th>Year</th><th>Grant</th><th>Funder</th><th>Role</th><th>Amount</th></tr>
+              <tr><td>2023</td><td>DECIDE</td><td>Finnish Maritime Foundation</td><td class="role-pi">PI</td><td>&euro;6,000</td></tr>
+              <tr><td>2023</td><td>Conference promotion</td><td>Finnish Maritime Foundation</td><td class="role-contrib">&mdash;</td><td>&euro;1,500</td></tr>
+              <tr><td>2022&ndash;25</td><td>Human-centred intelligent ships</td><td>Research Council of Finland</td><td class="role-contrib">Contributor</td><td>&euro;462,331</td></tr>
+              <tr><td>2021&ndash;22</td><td>SIMNAV</td><td>Fin.&ndash;Swe. Winter Navigation Research Board</td><td class="role-pi">PI</td><td>&euro;30,000</td></tr>
+              <tr><td>2021&ndash;22</td><td>WinterSim</td><td>Fin.&ndash;Swe. Winter Navigation Research Board</td><td class="role-contrib">Contributor</td><td>&euro;87,152</td></tr>
+              <tr><td>2020</td><td>Conference promotion</td><td>Finnish Maritime Foundation</td><td class="role-contrib">&mdash;</td><td>&euro;1,500</td></tr>
+            </table>
+          </details>
+
+          <video controls preload="metadata">
+            <source src="media/winternav_demo_web.mp4" type="video/mp4">
+            Your browser doesn't support embedded video &mdash; the file is at media/winternav_demo_web.mp4
+          </video>
+          <div class="card-links">
+            <a class="btn secondary" href="media/winternav_demo_web.mp4" target="_blank" rel="noopener">Open video directly &#8599;</a>
+          </div>
+          <p class="proto-note">Demo recording &mdash; no live tool travelling with me, so this is a walkthrough rather than something to click through live.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>BONUS BALTIMARI</h3>
+          <div class="org">Aalto University · EU consortium · 2018–2020</div>
+        </div>
+        <div class="card-body">
+          <div class="indicator-box">
+            <div class="label">Synthesis output</div>
+            <div class="value">50-year systematic literature review (500+ articles) into a structured Baltic Sea waterway risk-management framework</div>
+          </div>
+          <div class="tag-row">
+            <span class="tag">peer-reviewed literature</span>
+            <span class="tag">expert consultation</span>
+          </div>
+          <ul class="phase-list">
+            <li><span class="dot led"></span> Literature synthesis &amp; framework design</li>
+            <li><span class="dot led"></span> Consortium leadership (6 universities, 5 countries), kick-off to completion</li>
+            <li><span class="dot led"></span> Two published policy briefs for the Finnish maritime community</li>
+          </ul>
+          <div class="card-links">
+            <a class="btn" href="https://ketki-kulkarni.shinyapps.io/rm-pm/" target="_blank" rel="noopener">Open live dashboard &#8599;</a>
+          </div>
+          <p class="proto-note">Published as <a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=en&amp;user=tdybFmYAAAAJ&amp;citation_for_view=tdybFmYAAAAJ:Se3iqnhoufwC" target="_blank" rel="noopener"><em>Preventing shipping accidents: Past, present, and future of waterway risk management with Baltic Sea focus</em></a>, Safety Science (2020) &mdash; also an example of the R&nbsp;Shiny dashboards I build for research dissemination.</p>
+        </div>
+      </div>
+    </div>
+
+    <details class="extra">
+      <summary>One more example — Singapore Port (SMU, 2016–2018)</summary>
+      <div class="extra-body">
+        <video controls preload="metadata" style="max-width:520px; display:block;">
+          <source src="media/singapore_demo_web.mp4" type="video/mp4">
+          Your browser doesn't support embedded video &mdash; the file is at media/singapore_demo_web.mp4
+        </video>
+        <div class="card-links" style="margin-bottom:16px;">
+          <a class="btn secondary" href="media/singapore_demo_web.mp4" target="_blank" rel="noopener">Open video directly &#8599;</a>
+        </div>
+        <div class="indicator-box" style="max-width:520px;">
+          <div class="label">Indicators</div>
+          <div class="value">None designed — used existing cargo demand indicators (cement, steel, etc.) as model inputs</div>
+        </div>
+        <ul class="phase-list" style="max-width:520px;">
+          <li><span class="dot led"></span> Workflow design &amp; scope definition</li>
+          <li><span class="dot led"></span> Optimisation model &amp; simulation logic</li>
+          <li><span class="dot guide"></span> Dashboard / tool build (engineer executed)</li>
+          <li><span class="dot led"></span> Field study design &amp; stakeholder engagement</li>
+        </ul>
+        <p class="proto-note">Published as: <em>Design and Implementation of Decision Support for Traffic Management at Multipurpose Port Gates</em>, IEEE, 2018.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="toolkit">
+    <div class="section-head">
+      <h2>Technical toolkit</h2>
+      <p>What I actually build with, across the projects above.</p>
+    </div>
+    <table class="tool-table">
+      <tr><td class="tname">AnyLogic</td><td class="tuse">Discrete-event &amp; agent-based simulation</td></tr>
+      <tr><td class="tname">CPLEX</td><td class="tuse">Optimisation modelling</td></tr>
+      <tr><td class="tname">R &amp; R&nbsp;Shiny</td><td class="tuse">Statistical analysis; live interactive dashboards</td></tr>
+      <tr><td class="tname">Excel</td><td class="tuse">Small-scale modelling, project management, data manipulation</td></tr>
+      <tr><td class="tname">Java</td><td class="tuse">Supporting code for AnyLogic &amp; CPLEX</td></tr>
+      <tr><td class="tname">Python, HTML</td><td class="tuse">Coding &amp; interactive tools, LLM-assisted</td></tr>
+      <tr><td class="tname">LLMs<br><span style="font-weight:400; font-size:11px; color:var(--muted);">(ChatGPT, Claude)</span></td><td class="tuse">Academic-licensed &amp; tailored for project use: structured data gathering, secondary analysis, coding assistance, qualitative coding</td></tr>
+    </table>
+  </section>
+
+  <section id="pm">
+    <div class="section-head">
+      <h2>Project management</h2>
+      <p>Drawn mainly from my ReMuNet work package role, with similar duties (smaller scale) earlier at Aalto.</p>
+    </div>
+
+    <div class="pm-columns">
+      <div class="pm-grid">
+        <div class="pm-cat">
+          <h4>Governance &amp; compliance</h4>
+          <ul>
+            <li>Data management plan — privacy notices, GDPR, in step with research services</li>
+            <li>IP management, with legal team advice</li>
+          </ul>
+        </div>
+        <div class="pm-cat">
+          <h4>Finance &amp; resourcing</h4>
+          <ul>
+            <li>Budget tracking, checking in regularly with finance</li>
+            <li>Travel budget allocation</li>
+            <li>Periodic reporting (person-months)</li>
+            <li>Planning temporary hiring — interns, master's thesis students</li>
+          </ul>
+        </div>
+        <div class="pm-cat">
+          <h4>Work package leadership</h4>
+          <ul>
+            <li>Regular meetings with WP partners</li>
+            <li>Tracking everyone's deliverable schedule</li>
+            <li>Keeping the WP aligned with overall project goals</li>
+          </ul>
+        </div>
+        <div class="pm-cat">
+          <h4>Dissemination</h4>
+          <ul>
+            <li>Website input on key exploitable results</li>
+            <li>Planning presentations and venues to share results</li>
+          </ul>
+        </div>
+        <div class="pm-cat">
+          <h4>Team coordination (within Hanken)</h4>
+          <ul>
+            <li>Coordinating with PhD students, mentoring, assigning tasks</li>
+            <li>Keeping a weekly log of meetings and project updates</li>
+            <li>Resolving conflicts</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pm-right-col">
+        <div class="toolkit-panel">
+          <h4>Tools I actually use</h4>
+          <p class="pm-note" style="margin-bottom:14px;">Working templates, not polished deliverables — the value is that they get used every week, not that they look finished.</p>
+          <div class="tool-list-stacked">
+            <div class="tool-card">
+              <div class="name">Weekly Log</div>
+              <div class="desc">Running record of weekly progress, issues, decisions, and next steps — plus a longer-form sheet for meeting notes.</div>
+              <a href="media/Weekly_Log_Template.xlsx" download>Download .xlsx &darr;</a>
+            </div>
+            <div class="tool-card">
+              <div class="name">Task Register</div>
+              <div class="desc">Deliverable and revision task tracking with owners, deadlines, and status — used for both project handover tasks and paper revisions.</div>
+              <a href="media/Task_Register_Template.xlsx" download>Download .xlsx &darr;</a>
+            </div>
+            <div class="tool-card">
+              <div class="name">Paper Planning</div>
+              <div class="desc">Structures a paper before writing starts — contribution, target journal, project context, authorship, and timeline.</div>
+              <a href="media/Paper_Planning_Template.docx" download>Download .docx &darr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="diss-panel">
+          <h4>Recent dissemination examples</h4>
+          <ul class="diss-list">
+            <li>&rarr; <a href="https://remunet-project.eu/what-humanitarian-logistics-teaches-us-about-designing-better-routing-platforms-for-everyone/" target="_blank" rel="noopener">What humanitarian logistics teaches us about designing better routing platforms for everyone</a></li>
+            <li>&rarr; <a href="https://remunet-project.eu/a-methodology-for-stress-testing-routing-platforms-before-a-real-crisis-hits/" target="_blank" rel="noopener">A methodology for stress-testing routing platforms before a real crisis hits</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="track">
+    <div class="section-head">
+      <h2>Track record</h2>
+      <p>Scale and cadence of the research-to-stakeholder work behind these projects.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">15</div><div class="d">partner EU Horizon consortium (ReMuNet), current</div></div>
+      <div class="stat"><div class="n">6</div><div class="d">university, 5-country EU consortium led end-to-end (BONUS BALTIMARI)</div></div>
+      <div class="stat"><div class="n">2</div><div class="d">grants held as Principal Investigator (DECIDE, SIMNAV)</div></div>
+      <div class="stat"><div class="n">10+</div><div class="d">years post-PhD research experience across 3 countries</div></div>
+    </div>
+  </section>
+
+  <footer>
+    Ketki Kulkarni &middot; kets97@gmail.com &middot; +61 459 494 661 &middot; Built as a working demo, not a polished product — happy to walk through how it's put together.
+  </footer>
+</div>
+
+<script>
+  function wireToggle(container, selector){
+    container.querySelectorAll(selector).forEach(function(el){
+      el.addEventListener('click', function(){
+        var wasOpen = el.classList.contains('open');
+        container.querySelectorAll(selector).forEach(function(o){ o.classList.remove('open'); });
+        if(!wasOpen){
+          el.classList.add('open');
+          var p = el.querySelector('p.detail');
+          if(p && !p.textContent){ p.textContent = el.getAttribute('data-detail'); }
+        }
+      });
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
+      });
+    });
+  }
+  wireToggle(document.getElementById('stageRow'), '.stage');
+  wireToggle(document.getElementById('loopCluster'), '.loop-node');
+</script>
+
+</body>
+</html>

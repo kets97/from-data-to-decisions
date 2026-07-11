@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReMuNet Disruption Risk Calculator</title>
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-size: 1.1em;
+        }
+
+        .stats-bar {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section, .output-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '►';
+            font-size: 0.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select:disabled, input:disabled {
+            background: #f5f5f5;
+            cursor: not-allowed;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .calculate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .metric-value {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .risk-low { background: #4caf50; color: white; }
+        .risk-moderate { background: #ff9800; color: white; }
+        .risk-high { background: #f44336; color: white; }
+        .risk-critical { background: #9c27b0; color: white; }
+
+        .recommendations {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .recommendations h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .recommendations h4::before {
+            content: '💡';
+        }
+
+        .recommendations ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .recommendations li {
+            margin: 5px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            color: #1565c0;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 12px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #e65100;
+        }
+
+        #results {
+            display: none;
+        }
+
+        .no-data {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            padding: 15px;
+            border-radius: 8px;
+            color: #c62828;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 968px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── SCENARIO PLAYER ─────────────────────────────────────── */
+
+        .scenario-player {
+            background: #f0f2ff;
+            border-bottom: 2px solid #e0e4f7;
+            padding: 24px 30px;
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .player-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .player-title span.icon {
+            font-size: 1.1em;
+        }
+
+        .scenario-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .scenario-tab {
+            padding: 8px 18px;
+            border: 2px solid #c5cdf0;
+            border-radius: 20px;
+            background: white;
+            color: #555;
+            font-size: 0.88em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .scenario-tab:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .scenario-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 16px 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e4f7;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .control-label {
+            font-size: 0.82em;
+            font-weight: 700;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .month-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .month-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102,126,234,0.4);
+        }
+
+        .month-display {
+            font-weight: 700;
+            color: #333;
+            font-size: 0.95em;
+            min-width: 36px;
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .toggle-label {
+            font-size: 0.82em;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #ccc;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            left: 3px;
+            top: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(18px);
+        }
+
+        .disrupt-btn {
+            padding: 9px 20px;
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            color: #e65100;
+            font-weight: 700;
+            font-size: 0.88em;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .disrupt-btn:hover {
+            background: #ff9800;
+            color: white;
+        }
+
+        .disrupt-btn.active {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+        }
+
+        .scenario-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .meta-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .chip-urgency-standard { background: #e3f2fd; color: #1565c0; }
+        .chip-urgency-urgent   { background: #fce4ec; color: #b71c1c; }
+        .chip-route            { background: #f3e5f5; color: #6a1b9a; }
+        .chip-cargo            { background: #e8f5e9; color: #1b5e20; }
+        .chip-disrupted        { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+        /* ── ROUTE TABLE ─────────────────────────────────────────── */
+
+        .route-section {
+            padding: 24px 30px;
+            background: #fafbff;
+            border-bottom: 2px solid #e0e4f7;
+            display: none;
+        }
+
+        .route-section.visible {
+            display: block;
+        }
+
+        .route-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .route-section-title {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .composite-bar-wrap {
+            margin-bottom: 20px;
+        }
+
+        .composite-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .composite-label span {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .composite-label strong {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .composite-bar {
+            height: 16px;
+            background: #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .composite-fill {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 6px;
+        }
+
+        .route-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .route-compare.single {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 900px) {
+            .route-compare { grid-template-columns: 1fr; }
+        }
+
+        .route-column-title {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #e0e4f7;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .route-column-title.alt {
+            color: #e65100;
+            border-bottom-color: #ffe0cc;
+        }
+
+        .leg-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.83em;
+        }
+
+        .leg-table th {
+            background: #f0f2ff;
+            color: #667eea;
+            font-weight: 700;
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 2px solid #e0e4f7;
+            white-space: nowrap;
+        }
+
+        .leg-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .leg-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leg-table tr:hover td {
+            background: #f8f9ff;
+        }
+
+        .leg-table tr.disruption-leg td {
+            background: #fff8e1;
+        }
+
+        .leg-table tr.clickable-leg {
+            cursor: pointer;
+        }
+
+        .leg-table tr.clickable-leg:hover td {
+            background: #eef0ff;
+        }
+
+        .leg-table tr.active-drill td {
+            background: #e8ebff;
+            border-left: 3px solid #667eea;
+        }
+
+        .drill-hint {
+            font-size: 0.75em;
+            color: #aaa;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .calculator-divider {
+            padding: 16px 30px 0;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .calculator-divider-line {
+            flex: 1;
+            height: 1px;
+            background: #e0e4f7;
+        }
+
+        .calculator-divider-label {
+            font-size: 0.78em;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+        }
+
+        .drill-banner {
+            background: #e8ebff;
+            border: 1px solid #c5cdf0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin: 0 30px;
+            font-size: 0.85em;
+            color: #3949ab;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .drill-banner.visible {
+            display: flex;
+        }
+
+        .drill-banner-clear {
+            margin-left: auto;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: underline;
+            background: none;
+            border: none;
+        }
+
+        /* ── LEG DETAIL PANEL (inline drill-down for corridor nodes) ─── */
+        .leg-detail-panel {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-top: 16px;
+            display: none;
+            position: relative;
+        }
+
+        .leg-detail-panel.visible {
+            display: block;
+        }
+
+        .leg-detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .leg-detail-title {
+            font-size: 1em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .leg-detail-close {
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            cursor: pointer;
+            color: #999;
+            padding: 0 4px;
+            line-height: 1;
+        }
+
+        .leg-detail-close:hover { color: #333; }
+
+        .leg-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 24px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 700px) {
+            .leg-detail-grid { grid-template-columns: 1fr; }
+        }
+
+        .leg-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.85em;
+        }
+
+        .leg-detail-row:last-child { border-bottom: none; }
+
+        .leg-detail-key {
+            color: #888;
+            font-weight: 600;
+        }
+
+        .leg-detail-val {
+            font-weight: 700;
+            color: #333;
+            text-align: right;
+        }
+
+        .leg-detail-section {
+            font-size: 0.75em;
+            font-weight: 700;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin: 10px 0 6px;
+        }
+
+        .leg-detail-impact-note {
+            font-size: 0.8em;
+            color: #888;
+            font-style: italic;
+            background: #fafafa;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 10px;
+            border-left: 3px solid #e0e0e0;
+        }
+
+        .leg-detail-impact-note.conflict {
+            border-left-color: #b71c1c;
+            background: #fff5f5;
+            color: #7f1d1d;
+        }
+
+        .leg-detail-impact-note.critical {
+            border-left-color: #f44336;
+            background: #fff8f8;
+        }
+
+        .leg-label {
+            font-weight: 600;
+            color: #333;
+            max-width: 180px;
+        }
+
+        .leg-country {
+            font-size: 0.8em;
+            color: #999;
+            display: block;
+        }
+
+        .leg-risk-bar {
+            width: 70px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        .leg-risk-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .leg-prob {
+            font-weight: 700;
+            font-size: 0.95em;
+            white-space: nowrap;
+        }
+
+        .data-note {
+            font-size: 0.72em;
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .multi-type-badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 8px;
+            font-size: 0.72em;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #2e7d32;
+            margin-left: 4px;
+            cursor: help;
+            position: relative;
+        }
+
+        .cumul-finding {
+            font-size: 0.75em;
+            color: #888;
+            font-style: italic;
+            display: none;
+        }
+
+        .cumul-finding.visible {
+            display: block;
+        }
+
+        .no-scenario {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .disrupt-callout {
+            background: #fff3e0;
+            border: 1px solid #ffb74d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 0.85em;
+            color: #e65100;
+            display: none;
+        }
+
+        .disrupt-callout.visible {
+            display: block;
+        }
+
+        .risk-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.78em;
+            font-weight: 700;
+        }
+
+        .risk-pill.low      { background: #e8f5e9; color: #2e7d32; }
+        .risk-pill.moderate { background: #fff3e0; color: #e65100; }
+        .risk-pill.high     { background: #ffebee; color: #c62828; }
+        .risk-pill.critical { background: #f3e5f5; color: #6a1b9a; }
+        .risk-pill.conflict { background: #b71c1c; color: #ffffff; letter-spacing: 0.03em; }
+        .risk-pill.default  { background: #f5f5f5; color: #757575; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚢 ReMuNet Disruption Risk Calculator</h1>
+            <p>Interactive tool for transport route disruption risk assessment</p>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalLocations">-</div>
+                    <div class="stat-label">Locations</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalRates">-</div>
+                    <div class="stat-label">Risk Records</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalRegions">-</div>
+                    <div class="stat-label">Regions</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SCENARIO PLAYER PANEL ──────────────────────────────── -->
+        <div class="scenario-player">
+            <div class="player-header">
+                <div class="player-title">
+                    <span class="icon">🗺️</span> Route Risk Analyser
+                </div>
+                <div class="scenario-tabs">
+                    <button class="scenario-tab" onclick="loadScenario('helsinki_dnipro')">
+                        🚑 Helsinki &rarr; Dnipro
+                    </button>
+                    <button class="scenario-tab" onclick="loadScenario('berlin_dnipro')">
+                        🧪 Berlin &rarr; Dnipro
+                    </button>
+                </div>
+            </div>
+
+            <div class="player-controls">
+                <div class="control-group">
+                    <span class="control-label">Month</span>
+                    <input type="range" class="month-slider" id="scenarioMonth"
+                           min="1" max="12" value="11"
+                           oninput="onMonthSlide(this.value)">
+                    <span class="month-display" id="monthDisplay">Nov</span>
+                </div>
+
+                <div class="toggle-group" title="When enabled, legs with multiple documented risk types combine their probabilities. If both types are non-zero in the selected month the composite probability increases; if only one type is seasonally active the result is identical to single-type mode.">
+                    <span class="toggle-label">Single type</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="cumulToggle" onchange="renderRouteTable()">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Cumulative</span>
+                </div>
+
+                <button class="disrupt-btn" id="disruptBtn"
+                        onclick="triggerDisruption()" style="display:none">
+                    &#9888; Trigger disruption
+                </button>
+            </div>
+
+            <div class="scenario-meta" id="scenarioMeta" style="display:none">
+                <span class="meta-chip chip-route" id="metaRoute"></span>
+                <span class="meta-chip" id="metaUrgency"></span>
+                <span class="meta-chip chip-cargo" id="metaCargo"></span>
+                <span class="meta-chip chip-disrupted" id="metaDisrupted" style="display:none">
+                    &#9888; Disruption active &mdash; showing reroute comparison
+                </span>
+            </div>
+        </div>
+
+        <!-- ── ROUTE RISK TABLE ───────────────────────────────────── -->
+        <div class="route-section" id="routeSection">
+            <div class="route-section-header">
+                <span class="route-section-title" id="routeSectionTitle">Route risk profile</span>
+            </div>
+
+            <div class="disrupt-callout" id="disruptCallout"></div>
+
+            <div class="route-compare" id="routeCompare">
+            </div>
+
+            <!-- inline leg detail panel -->
+            <div class="leg-detail-panel" id="legDetailPanel">
+                <div class="leg-detail-header">
+                    <span class="leg-detail-title" id="legDetailTitle"></span>
+                    <button class="leg-detail-close" onclick="closeLegDetail()">&#10005;</button>
+                </div>
+                <div id="legDetailBody"></div>
+            </div>
+        </div>
+
+        <!-- ── ORIGINAL SINGLE-NODE CALCULATOR ───────────────────── -->
+        <div class="calculator-divider">
+            <div class="calculator-divider-line"></div>
+            <span class="calculator-divider-label">&#128269; Single-node deep-dive calculator</span>
+            <div class="calculator-divider-line"></div>
+        </div>
+        <div class="drill-banner" id="drillBanner">
+            <span id="drillBannerText"></span>
+            <button class="drill-banner-clear" onclick="clearDrill()">&#10005; Clear</button>
+        </div>
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">Route Configuration</h2>
+
+                <div class="form-group">
+                    <label for="location">Location / Node</label>
+                    <select id="location" onchange="updateAvailableOptions()">
+                        <option value="">-- Select Location --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventType">Event Type</label>
+                    <select id="eventType" onchange="updateAvailableOptions()">
+                        <option value="">-- Select Event Type --</option>
+                        <option value="drought">Drought</option>
+                        <option value="strike">Strike</option>
+                        <option value="flood">Flood</option>
+                        <option value="accident">Accident</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="mode">Transport Mode</label>
+                    <select id="mode" disabled>
+                        <option value="">-- Select Event Type First --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="month">Travel Month</label>
+                    <select id="month">
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8" selected>August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="duration">Route Duration (days)</label>
+                    <input type="number" id="duration" value="5" min="1" max="90">
+                </div>
+
+                <button class="calculate-btn" onclick="calculateRisk()">
+                    📊 Calculate Risk
+                </button>
+
+                <div class="info-box">
+                    <strong>How it works:</strong> Select your route parameters above. 
+                    The calculator uses 82 historical disruption records 
+                    to estimate probability and network impact.
+                </div>
+
+                <div id="noDataWarning" class="warning-box" style="display:none;">
+                    ⚠️ <strong>Limited Data:</strong> No exact historical match found. 
+                    Using regional defaults.
+                </div>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">Risk Assessment</h2>
+
+                <div id="results">
+                    <div class="result-card">
+                        <h3>📈 Overall Risk</h3>
+                        <div class="metric">
+                            <span class="metric-label">Risk Level</span>
+                            <span class="metric-value"><span id="riskLevel" class="risk-badge"></span></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Probability (this period)</span>
+                            <span class="metric-value" id="probability"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Annual Probability</span>
+                            <span class="metric-value" id="annualProbability"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Base Annual Rate</span>
+                            <span class="metric-value" id="baseRate"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Adjusted Annual Rate</span>
+                            <span class="metric-value" id="adjustedRate"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Seasonal Factor</span>
+                            <span class="metric-value" id="seasonalFactor"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Region</span>
+                            <span class="metric-value" id="region"></span>
+                        </div>
+
+                        <div style="margin-top: 15px;">
+                            <strong style="color: #666;">Risk Probability</strong>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressBar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>⚙️ Network Impact <span style="font-size:0.72em;font-weight:400;color:#999;">— if a disruption occurs</span></h3>
+                        <div class="metric">
+                            <span class="metric-label">Likely impact type</span>
+                            <span class="metric-value" id="impactType"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Probability of shutdown-level impact <span style="font-size:0.8em;color:#aaa;">(given disruption)</span></span>
+                            <span class="metric-value" id="impactProbability"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Capacity reduction if disrupted</span>
+                            <span class="metric-value" id="capacityReduction"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Remaining capacity if disrupted</span>
+                            <span class="metric-value" id="availableCapacity"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Typical duration if disrupted</span>
+                            <span class="metric-value" id="durationDisplay"></span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Notes</span>
+                            <span class="metric-value" style="font-size: 0.85em; font-weight: normal;" id="impactNotes"></span>
+                        </div>
+                    </div>
+
+                    <div class="recommendations" id="recommendations">
+                        <h4>Recommendations</h4>
+                        <ul id="recommendationList"></ul>
+                    </div>
+                </div>
+
+                <div id="noResults" style="text-align: center; color: #999; padding: 60px 20px;">
+                    <p style="font-size: 4em; margin-bottom: 20px;">📊</p>
+                    <p style="font-size: 1.2em; color: #666;">Configure your route and click<br>"Calculate Risk" to see results</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Embedded data from your CSV files
+        const appData = {
+  "locations": [
+    "Ajos Harbour (Main Cargo & Container Terminal)",
+    "Arad (Danube corridor)",
+    "Balota station (Romania)",
+    "Belgrade port area (Danube)",
+    "Bratislava (Danube)",
+    "Bratislava freight rail node (Slovakia)",
+    "Bremen port rail approach (Germany)",
+    "Budapest (Danube)",
+    "Constan\u021ba (Black Sea / Danube backflow)",
+    "Container Terminal (Port of G\u00e4vle)",
+    "Copenhagen Terminal (CMP Malm\u00f6)",
+    "Danube River fairway (Tulcea\u2013Izmail sector, Romania/Ukraine vicinity)",
+    "Danube River near Straubing (Germany)",
+    "Danube river section near Vienna (Austria)",
+    "Danube \u2014 Baja sector",
+    "Danube \u2014 Giurgiu sector",
+    "Danube \u2014 Novi Sad / Iron Gate",
+    "Danube \u2014 Ruse sector",
+    "Dreileben\u2011Drackenstedt (Saxony\u2011Anhalt, Germany)",
+    "Duisburg (Rhine)",
+    "Elbe \u2014 Magdeburg reach",
+    "FS Terminals Finnsteve - Helsinki",
+    "Foirach / Niklasdorf area (Austria)",
+    "Gala\u021bi (Danube)",
+    "Gda\u0144sk (Baltic)",
+    "General Cargo Terminal",
+    "G\u00f6teborg (Kattegat)",
+    "Hamburg-Maschen Marshalling Yard (Germany)",
+    "Hannover freight bypass line (Germany)",
+    "Hegyeshalom\u2013Rajka section (Hungary)",
+    "Helsingborg (Baltic)",
+    "Hooge Zwaluwe \u2013 level crossing Zanddijk (Netherlands)",
+    "Kemi/Tornio \u2014 port road access",
+    "Kiel Canal, Kiel-Holtenau (Germany)",
+    "Kiel-Holtenau lock (Germany)",
+    "Kom\u00e1rom\u2013Kom\u00e1rno cross\u2011border section (Hungary/Slovakia)",
+    "Kostrzyn nad Odr\u0105 (Oder)",
+    "Ko\u0142baskowo \u2013 Line 409 crossing km 7.585 (Poland)",
+    "Laukko Quay Terminal (Port of Jakobstad/Pietarsaari)",
+    "Leiferde / Gifhorn district (Lower Saxony, Germany)",
+    "Linz (Danube)",
+    "Lule\u00e5 (Bothnian Bay)",
+    "Lule\u00e5 \u2014 port basin/approaches",
+    "Magdeburg (Elbe)",
+    "Main Terminal (Port of Kaskinen)",
+    "Malm\u00f6 Terminal",
+    "Mannheim (Rhine)",
+    "Mih\u0103ie\u0219ti \u2013 Radomire\u0219ti (Romania)",
+    "M\u00fcden lock, Mosel River (Germany)",
+    "Oder \u2014 Wroc\u0142aw sector",
+    "Oritkari Terminal",
+    "Oulu (Bothnian Bay)",
+    "Podkarpackie rail",
+    "Port of Gda\u0144sk \u2013 Deepwater Container Terminal (Poland)",
+    "Port of Gdynia",
+    "Port of Klaip\u0117da",
+    "Port of Trelleborg",
+    "Rail section near Craiova (Romania)",
+    "Rail section near Linz (Austria)",
+    "Regensburg (Danube)",
+    "Rhine Valley line near Rastatt (Germany)",
+    "Rhine \u2014 Cologne/Bonn",
+    "Rhine \u2014 Kaub control reach",
+    "Riedenburg lock, Main\u2013Danube Canal (Germany)",
+    "Ro\u0219iori Nord station / Ro\u0219iorii de Vede (Romania)",
+    "Ruse (Danube)",
+    "STEVECO TERMINAL",
+    "Southern Poland rail corridors (Krak\u00f3w region)",
+    "Szczecin\u2013\u015awinouj\u015bcie (Baltic)",
+    "Trelleborg Ferry Terminal",
+    "Tulcea (Danube)",
+    "Ume\u00e5 Terminal",
+    "Ventspils (Baltic)",
+    "V\u00e4stra Hamnen Terminal (Port of Helsingborg)",
+    "Wels / Upper Austria (Danube)",
+    "Western Harbour (L\u00e4nsisatama) Terminal",
+    "Western Ukraine (incl. Lviv Oblast)",
+    "Wroc\u0142aw (Oder)",
+    "Zakarpattia road toward Lviv",
+    "\u015awinouj\u015bcie ferry/port"
+  ],
+  "locationToRegion": {
+    "Gda\u0144sk (Baltic)": "Baltic_Region",
+    "Helsingborg (Baltic)": "Baltic_Region",
+    "Kiel Canal, Kiel-Holtenau (Germany)": "Baltic_Region",
+    "Kiel-Holtenau lock (Germany)": "Baltic_Region",
+    "Port of Gda\u0144sk \u2013 Deepwater Container Terminal (Poland)": "Baltic_Region",
+    "Port of Gdynia": "Baltic_Region",
+    "Port of Klaip\u0117da": "Baltic_Region",
+    "Szczecin\u2013\u015awinouj\u015bcie (Baltic)": "Baltic_Region",
+    "Ventspils (Baltic)": "Baltic_Region",
+    "\u015awinouj\u015bcie ferry/port": "Baltic_Region",
+    "Ajos Harbour (Main Cargo & Container Terminal)": "Central_European_Waterways",
+    "Arad (Danube corridor)": "Central_European_Waterways",
+    "Belgrade port area (Danube)": "Central_European_Waterways",
+    "Bratislava (Danube)": "Central_European_Waterways",
+    "Budapest (Danube)": "Central_European_Waterways",
+    "Constan\u021ba (Black Sea / Danube backflow)": "Central_European_Waterways",
+    "Danube River fairway (Tulcea\u2013Izmail sector, Romania/Ukraine vicinity)": "Central_European_Waterways",
+    "Danube River near Straubing (Germany)": "Central_European_Waterways",
+    "Danube river section near Vienna (Austria)": "Central_European_Waterways",
+    "Danube \u2014 Baja sector": "Central_European_Waterways",
+    "Danube \u2014 Giurgiu sector": "Central_European_Waterways",
+    "Danube \u2014 Novi Sad / Iron Gate": "Central_European_Waterways",
+    "Danube \u2014 Ruse sector": "Central_European_Waterways",
+    "Duisburg (Rhine)": "Central_European_Waterways",
+    "Elbe \u2014 Magdeburg reach": "Central_European_Waterways",
+    "Gala\u021bi (Danube)": "Central_European_Waterways",
+    "Kostrzyn nad Odr\u0105 (Oder)": "Central_European_Waterways",
+    "Linz (Danube)": "Central_European_Waterways",
+    "Magdeburg (Elbe)": "Central_European_Waterways",
+    "Main Terminal (Port of Kaskinen)": "Central_European_Waterways",
+    "Mannheim (Rhine)": "Central_European_Waterways",
+    "M\u00fcden lock, Mosel River (Germany)": "Central_European_Waterways",
+    "Oder \u2014 Wroc\u0142aw sector": "Central_European_Waterways",
+    "Regensburg (Danube)": "Central_European_Waterways",
+    "Rhine Valley line near Rastatt (Germany)": "Central_European_Waterways",
+    "Rhine \u2014 Cologne/Bonn": "Central_European_Waterways",
+    "Rhine \u2014 Kaub control reach": "Central_European_Waterways",
+    "Riedenburg lock, Main\u2013Danube Canal (Germany)": "Central_European_Waterways",
+    "Ruse (Danube)": "Central_European_Waterways",
+    "Tulcea (Danube)": "Central_European_Waterways",
+    "Wels / Upper Austria (Danube)": "Central_European_Waterways",
+    "Wroc\u0142aw (Oder)": "Central_European_Waterways",
+    "Balota station (Romania)": "Eastern_European_Routes",
+    "Mih\u0103ie\u0219ti \u2013 Radomire\u0219ti (Romania)": "Eastern_European_Routes",
+    "Rail section near Craiova (Romania)": "Eastern_European_Routes",
+    "Ro\u0219iori Nord station / Ro\u0219iorii de Vede (Romania)": "Eastern_European_Routes",
+    "Western Ukraine (incl. Lviv Oblast)": "Eastern_European_Routes",
+    "Zakarpattia road toward Lviv": "Eastern_European_Routes",
+    "Bratislava freight rail node (Slovakia)": "General_European",
+    "Bremen port rail approach (Germany)": "General_European",
+    "Container Terminal (Port of G\u00e4vle)": "General_European",
+    "Dreileben\u2011Drackenstedt (Saxony\u2011Anhalt, Germany)": "General_European",
+    "Foirach / Niklasdorf area (Austria)": "General_European",
+    "General Cargo Terminal": "General_European",
+    "Hamburg-Maschen Marshalling Yard (Germany)": "General_European",
+    "Hannover freight bypass line (Germany)": "General_European",
+    "Hegyeshalom\u2013Rajka section (Hungary)": "General_European",
+    "Kemi/Tornio \u2014 port road access": "General_European",
+    "Kom\u00e1rom\u2013Kom\u00e1rno cross\u2011border section (Hungary/Slovakia)": "General_European",
+    "Ko\u0142baskowo \u2013 Line 409 crossing km 7.585 (Poland)": "General_European",
+    "Laukko Quay Terminal (Port of Jakobstad/Pietarsaari)": "General_European",
+    "Leiferde / Gifhorn district (Lower Saxony, Germany)": "General_European",
+    "Lule\u00e5 (Bothnian Bay)": "General_European",
+    "Lule\u00e5 \u2014 port basin/approaches": "General_European",
+    "Oulu (Bothnian Bay)": "General_European",
+    "Podkarpackie rail": "General_European",
+    "Rail section near Linz (Austria)": "General_European",
+    "Southern Poland rail corridors (Krak\u00f3w region)": "General_European",
+    "V\u00e4stra Hamnen Terminal (Port of Helsingborg)": "General_European",
+    "Copenhagen Terminal (CMP Malm\u00f6)": "Nordic_Terminals",
+    "FS Terminals Finnsteve - Helsinki": "Nordic_Terminals",
+    "G\u00f6teborg (Kattegat)": "Nordic_Terminals",
+    "Malm\u00f6 Terminal": "Nordic_Terminals",
+    "Oritkari Terminal": "Nordic_Terminals",
+    "Port of Trelleborg": "Nordic_Terminals",
+    "STEVECO TERMINAL": "Nordic_Terminals",
+    "Trelleborg Ferry Terminal": "Nordic_Terminals",
+    "Ume\u00e5 Terminal": "Nordic_Terminals",
+    "Western Harbour (L\u00e4nsisatama) Terminal": "Nordic_Terminals",
+    "Hooge Zwaluwe \u2013 level crossing Zanddijk (Netherlands)": "Western_European_Corridors"
+  },
+  "baseRates": {
+    "STEVECO TERMINAL_strike_all": 0.375,
+    "Western Harbour (L\u00e4nsisatama) Terminal_strike_all": 0.375,
+    "Ume\u00e5 Terminal_strike_all": 0.375,
+    "Ajos Harbour (Main Cargo & Container Terminal)_strike_all": 0.25,
+    "Main Terminal (Port of Kaskinen)_strike_all": 0.25,
+    "Oritkari Terminal_strike_all": 0.25,
+    "General Cargo Terminal_strike_all": 0.25,
+    "Rhine \u2014 Kaub control reach_drought_waterway": 0.25,
+    "Elbe \u2014 Magdeburg reach_drought_waterway": 0.25,
+    "Duisburg (Rhine)_drought_waterway": 0.25,
+    "FS Terminals Finnsteve - Helsinki_strike_all": 0.25,
+    "Trelleborg Ferry Terminal_strike_all": 0.125,
+    "Szczecin\u2013\u015awinouj\u015bcie (Baltic)_flood_all": 0.125,
+    "Zakarpattia road toward Lviv_flood_road": 0.125,
+    "Malm\u00f6 Terminal_strike_all": 0.125,
+    "Mannheim (Rhine)_drought_waterway": 0.125,
+    "Mih\u0103ie\u0219ti \u2013 Radomire\u0219ti (Romania)_accident_rail": 0.125,
+    "M\u00fcden lock, Mosel River (Germany)_accident_waterway": 0.125,
+    "Oder \u2014 Wroc\u0142aw sector_drought_waterway": 0.125,
+    "Wroc\u0142aw (Oder)_flood_waterway": 0.125,
+    "Oulu (Bothnian Bay)_flood_road": 0.125,
+    "Podkarpackie rail_flood_rail": 0.125,
+    "Port of Gda\u0144sk \u2013 Deepwater Container Terminal (Poland)_accident_all": 0.125,
+    "Port of Gdynia_flood_all": 0.125,
+    "Port of Klaip\u0117da_flood_all": 0.125,
+    "Port of Trelleborg_flood_all": 0.125,
+    "Rail section near Craiova (Romania)_accident_rail": 0.125,
+    "Rail section near Linz (Austria)_accident_rail": 0.125,
+    "Regensburg (Danube)_flood_waterway": 0.125,
+    "Western Ukraine (incl. Lviv Oblast)_flood_road": 0.125,
+    "Rhine Valley line near Rastatt (Germany)_accident_rail": 0.125,
+    "Rhine \u2014 Cologne/Bonn_flood_waterway": 0.125,
+    "Wels / Upper Austria (Danube)_flood_waterway": 0.125,
+    "Lule\u00e5 \u2014 port basin/approaches_flood_all": 0.125,
+    "V\u00e4stra Hamnen Terminal (Port of Helsingborg)_strike_all": 0.125,
+    "Ventspils (Baltic)_flood_all": 0.125,
+    "Riedenburg lock, Main\u2013Danube Canal (Germany)_accident_waterway": 0.125,
+    "Ro\u0219iori Nord station / Ro\u0219iorii de Vede (Romania)_accident_rail": 0.125,
+    "Ruse (Danube)_drought_waterway": 0.125,
+    "Tulcea (Danube)_flood_waterway": 0.125,
+    "STEVECO TERMINAL_strike_rail": 0.125,
+    "Southern Poland rail corridors (Krak\u00f3w region)_flood_rail": 0.125,
+    "Magdeburg (Elbe)_drought_waterway": 0.125,
+    "Linz (Danube)_flood_waterway": 0.125,
+    "Lule\u00e5 (Bothnian Bay)_flood_all": 0.125,
+    "Copenhagen Terminal (CMP Malm\u00f6)_strike_all": 0.125,
+    "Danube \u2014 Ruse sector_drought_waterway": 0.125,
+    "Danube \u2014 Novi Sad / Iron Gate_drought_waterway": 0.125,
+    "Danube \u2014 Giurgiu sector_drought_waterway": 0.125,
+    "Danube \u2014 Baja sector_drought_waterway": 0.125,
+    "Danube river section near Vienna (Austria)_accident_waterway": 0.125,
+    "Danube River near Straubing (Germany)_accident_waterway": 0.125,
+    "Danube River fairway (Tulcea\u2013Izmail sector, Romania/Ukraine vicinity)_accident_waterway": 0.125,
+    "Container Terminal (Port of G\u00e4vle)_strike_all": 0.125,
+    "Arad (Danube corridor)_drought_waterway": 0.125,
+    "Constan\u021ba (Black Sea / Danube backflow)_flood_all": 0.125,
+    "Budapest (Danube)_drought_waterway": 0.125,
+    "Bremen port rail approach (Germany)_accident_rail": 0.125,
+    "Bratislava freight rail node (Slovakia)_accident_rail": 0.125,
+    "Bratislava (Danube)_drought_waterway": 0.125,
+    "Belgrade port area (Danube)_flood_waterway": 0.125,
+    "Balota station (Romania)_accident_rail": 0.125,
+    "Dreileben\u2011Drackenstedt (Saxony\u2011Anhalt, Germany)_accident_rail": 0.125,
+    "Foirach / Niklasdorf area (Austria)_accident_rail": 0.125,
+    "Gala\u021bi (Danube)_flood_waterway": 0.125,
+    "Gda\u0144sk (Baltic)_flood_all": 0.125,
+    "Linz (Danube)_drought_waterway": 0.125,
+    "Leiferde / Gifhorn district (Lower Saxony, Germany)_accident_rail": 0.125,
+    "Laukko Quay Terminal (Port of Jakobstad/Pietarsaari)_strike_all": 0.125,
+    "Ko\u0142baskowo \u2013 Line 409 crossing km 7.585 (Poland)_accident_rail": 0.125,
+    "Kostrzyn nad Odr\u0105 (Oder)_drought_waterway": 0.125,
+    "Kom\u00e1rom\u2013Kom\u00e1rno cross\u2011border section (Hungary/Slovakia)_accident_rail": 0.125,
+    "Kiel-Holtenau lock (Germany)_accident_all": 0.125,
+    "Kiel Canal, Kiel-Holtenau (Germany)_accident_all": 0.125,
+    "Kemi/Tornio \u2014 port road access_flood_road": 0.125,
+    "Hooge Zwaluwe \u2013 level crossing Zanddijk (Netherlands)_accident_rail": 0.125,
+    "Helsingborg (Baltic)_flood_all": 0.125,
+    "Hegyeshalom\u2013Rajka section (Hungary)_accident_rail": 0.125,
+    "Hannover freight bypass line (Germany)_accident_rail": 0.125,
+    "Hamburg-Maschen Marshalling Yard (Germany)_accident_rail": 0.125,
+    "G\u00f6teborg (Kattegat)_flood_all": 0.125,
+    "\u015awinouj\u015bcie ferry/port_flood_all": 0.125
+  },
+  "seasonalPatterns": {
+    "Baltic_Region_accident": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "Baltic_Region_flood": [
+      2.29,
+      0.57,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.57,
+      0.0,
+      0.57
+    ],
+    "Central_European_Waterways_accident": [
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ],
+    "Central_European_Waterways_drought": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.26,
+      1.05,
+      3.16,
+      0.26,
+      0.26,
+      0.0,
+      0.0
+    ],
+    "Central_European_Waterways_flood": [
+      0.88,
+      0.88,
+      0.0,
+      0.88,
+      1.75,
+      0.88,
+      0.0,
+      0.88,
+      0.0,
+      0.0,
+      0.88,
+      0.0
+    ],
+    "Central_European_Waterways_strike": [
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Eastern_European_Routes_accident": [
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    "Eastern_European_Routes_flood": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "General_European_accident": [
+      0.0,
+      0.82,
+      0.82,
+      0.0,
+      0.82,
+      0.82,
+      0.82,
+      0.0,
+      0.82,
+      0.82,
+      2.45,
+      0.82
+    ],
+    "General_European_flood": [
+      0.0,
+      0.0,
+      0.0,
+      1.33,
+      1.33,
+      0.67,
+      0.0,
+      0.0,
+      0.67,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "General_European_strike": [
+      1.2,
+      1.2,
+      0.0,
+      0.0,
+      0.6,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Nordic_Terminals_flood": [
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Nordic_Terminals_strike": [
+      1.06,
+      2.47,
+      1.41,
+      0.0,
+      0.35,
+      0.0,
+      0.0,
+      0.0,
+      0.35,
+      0.0,
+      0.35,
+      0.0
+    ],
+    "Western_European_Corridors_accident": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "downtimeMapping": {
+    "drought_waterway": {
+      "impactType": "Slowdown",
+      "capacityReduction": 30,
+      "durationMultiplier": 1.2,
+      "baseDuration": 30.789473684210527,
+      "probability": 20.0,
+      "notes": "Navigation restrictions"
+    },
+    "strike_waterway": {
+      "impactType": "Reduced Capacity",
+      "capacityReduction": 50,
+      "durationMultiplier": 1.0,
+      "baseDuration": 40.38461538461539,
+      "probability": 30.0,
+      "notes": "Partial operations"
+    },
+    "strike_rail": {
+      "impactType": "Shutdown",
+      "capacityReduction": 100,
+      "durationMultiplier": 1.0,
+      "baseDuration": 40.38461538461539,
+      "probability": 70.0,
+      "notes": "No trains running"
+    },
+    "strike_multimodal": {
+      "impactType": "Shutdown",
+      "capacityReduction": 100,
+      "durationMultiplier": 1.0,
+      "baseDuration": 40.38461538461539,
+      "probability": 65.0,
+      "notes": "Terminal completely closed"
+    },
+    "strike_all": {
+      "impactType": "Shutdown",
+      "capacityReduction": 100,
+      "durationMultiplier": 1.0,
+      "baseDuration": 40.38461538461539,
+      "probability": 65.0,
+      "notes": "General strike"
+    },
+    "flood_waterway": {
+      "impactType": "Reduced Capacity",
+      "capacityReduction": 70,
+      "durationMultiplier": 1.0,
+      "baseDuration": 2.9615384615384617,
+      "probability": 40.0,
+      "notes": "High water, restricted passage"
+    },
+    "flood_road": {
+      "impactType": "Shutdown",
+      "capacityReduction": 100,
+      "durationMultiplier": 0.8,
+      "baseDuration": 2.9615384615384617,
+      "probability": 60.0,
+      "notes": "Road flooded"
+    },
+    "accident_waterway": {
+      "impactType": "Reduced Capacity",
+      "capacityReduction": 50,
+      "durationMultiplier": 0.5,
+      "baseDuration": 7.56,
+      "probability": 50.0,
+      "notes": "Single lane operation"
+    },
+    "accident_rail": {
+      "impactType": "Shutdown",
+      "capacityReduction": 100,
+      "durationMultiplier": 0.2,
+      "baseDuration": 7.56,
+      "probability": 50.0,
+      "notes": "Track blocked"
+    }
+  },
+  "eventModeCombinations": {
+    "drought": [
+      "waterway"
+    ],
+    "strike": [
+      "all",
+      "rail"
+    ],
+    "flood": [
+      "all",
+      "road",
+      "waterway",
+      "rail"
+    ],
+    "accident": [
+      "rail",
+      "waterway",
+      "all"
+    ]
+  }
+};
+
+        // Initialize dashboard
+        window.onload = function() {
+            mergeCorridorData();
+            console.log('Loading data...', appData);
+
+            // Update stats
+            document.getElementById('totalLocations').textContent = appData.locations.length;
+            document.getElementById('totalRates').textContent = Object.keys(appData.baseRates).length;
+
+            const regions = new Set(Object.values(appData.locationToRegion));
+            document.getElementById('totalRegions').textContent = regions.size;
+
+            // Populate location dropdown
+            const locationSelect = document.getElementById('location');
+            appData.locations.forEach(loc => {
+                const option = document.createElement('option');
+                option.value = loc;
+                option.textContent = loc;
+                locationSelect.appendChild(option);
+            });
+
+            console.log('Dashboard initialized successfully');
+        };
+
+        function updateAvailableOptions() {
+            const eventType = document.getElementById('eventType').value;
+            const location = document.getElementById('location').value;
+            const modeSelect = document.getElementById('mode');
+
+            // Reset mode dropdown
+            modeSelect.innerHTML = '<option value="">-- Select Mode --</option>';
+            modeSelect.disabled = !eventType || !location;
+
+            if (eventType && location) {
+                // Get available modes for this location and event type
+                const availableModes = new Set();
+
+                // Check what combinations exist in our data
+                for (const key in appData.baseRates) {
+                    if (key.startsWith(location + '_' + eventType + '_')) {
+                        const mode = key.split('_').pop();
+                        availableModes.add(mode);
+                    }
+                }
+
+                // If no exact match, show all modes for this event type
+                if (availableModes.size === 0 && appData.eventModeCombinations[eventType]) {
+                    appData.eventModeCombinations[eventType].forEach(m => availableModes.add(m));
+                }
+
+                // Populate dropdown
+                const modeOrder = ['waterway', 'rail', 'road', 'multimodal', 'all'];
+                modeOrder.forEach(mode => {
+                    if (availableModes.has(mode)) {
+                        const option = document.createElement('option');
+                        option.value = mode;
+                        option.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+                        modeSelect.appendChild(option);
+                    }
+                });
+
+                modeSelect.disabled = false;
+            }
+        }
+
+        function calculateRisk() {
+            // Get inputs
+            const location = document.getElementById('location').value;
+            const eventType = document.getElementById('eventType').value;
+            const mode = document.getElementById('mode').value;
+            const month = parseInt(document.getElementById('month').value);
+            const durationDays = parseInt(document.getElementById('duration').value);
+
+            // Validate
+            if (!location || !eventType || !mode) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            console.log('Calculating risk for:', { location, eventType, mode, month, durationDays });
+
+            // Step 1: Get region
+            const region = appData.locationToRegion[location] || "General_European";
+
+            // Step 2: Get base rate
+            const rateKey = `${location}_${eventType}_${mode}`;
+            let baseRate = appData.baseRates[rateKey];
+            let hasExactData = true;
+
+            // If no exact match, use a default based on event type
+            if (baseRate === undefined) {
+                console.warn('No exact data for:', rateKey, '- using default');
+                baseRate = 0.15; // Default rate
+                hasExactData = false;
+                document.getElementById('noDataWarning').style.display = 'block';
+            } else {
+                document.getElementById('noDataWarning').style.display = 'none';
+            }
+
+            // Step 3: Get seasonal multiplier
+            const seasonalKey = `${region}_${eventType}`;
+            const seasonalArray = appData.seasonalPatterns[seasonalKey];
+            let seasonalMultiplier = 1.0;
+
+            if (seasonalArray && seasonalArray[month - 1] !== undefined) {
+                seasonalMultiplier = seasonalArray[month - 1];
+            } else {
+                console.warn('No seasonal data for:', seasonalKey);
+            }
+
+            // Step 4: Calculate adjusted rate
+            const adjustedRate = baseRate * seasonalMultiplier;
+
+            // Step 5: Calculate probability for this period
+            const durationYears = durationDays / 365.25;
+            const expectedEvents = adjustedRate * durationYears;
+
+            // For very short periods, use monthly approximation
+            const durationMonths = durationDays / 30.44;
+            const monthlyRate = adjustedRate / 12;
+            const monthlyProbability = 1 - Math.exp(-monthlyRate * durationMonths);
+
+            // Use monthly calculation for short periods (< 30 days)
+            const probability = durationDays < 30 ? monthlyProbability : (1 - Math.exp(-expectedEvents));
+
+            // Step 6: Get downtime impact
+            const downtimeKey = `${eventType}_${mode}`;
+            let downtimeData = appData.downtimeMapping[downtimeKey];
+
+            // If no exact match, try to find similar
+            if (!downtimeData) {
+                // Try without mode specificity
+                for (const key in appData.downtimeMapping) {
+                    if (key.startsWith(eventType + '_')) {
+                        downtimeData = appData.downtimeMapping[key];
+                        console.warn('Using approximate downtime data:', key);
+                        break;
+                    }
+                }
+            }
+
+            // Final fallback
+            if (!downtimeData) {
+                downtimeData = {
+                    impactType: 'Unknown',
+                    capacityReduction: 50,
+                    durationMultiplier: 1.0,
+                    baseDuration: 7.0,
+                    probability: 50,
+                    notes: 'Estimated impact - no specific data available'
+                };
+            }
+
+            const actualDuration = downtimeData.baseDuration * downtimeData.durationMultiplier;
+            const availableCapacity = 100 - downtimeData.capacityReduction;
+
+            // Calculate annual probability for context
+            const annualProbability = 1 - Math.exp(-adjustedRate);
+
+            // Step 7: Classify risk based on ADJUSTED ANNUAL RATE (not short-period probability)
+            // This gives a better sense of overall risk
+            let riskLevel, riskClass;
+            if (adjustedRate < 0.30) {
+                riskLevel = "LOW";
+                riskClass = "risk-low";
+            } else if (adjustedRate < 0.60) {
+                riskLevel = "MODERATE";
+                riskClass = "risk-moderate";
+            } else if (adjustedRate < 1.20) {
+                riskLevel = "HIGH";
+                riskClass = "risk-high";
+            } else {
+                riskLevel = "CRITICAL";
+                riskClass = "risk-critical";
+            }
+
+            console.log('Risk calculation:', {
+                location, eventType, mode, month: month,
+                baseRate, seasonalMultiplier, adjustedRate,
+                probability: probability, annualProbability,
+                riskLevel
+            });
+
+            // Display results
+            document.getElementById('noResults').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+
+            const riskBadge = document.getElementById('riskLevel');
+            riskBadge.textContent = riskLevel;
+            riskBadge.className = `risk-badge ${riskClass}`;
+
+            document.getElementById('probability').textContent = `${(probability * 100).toFixed(1)}%`;
+            document.getElementById('annualProbability').textContent = `${(annualProbability * 100).toFixed(1)}%`;
+            document.getElementById('baseRate').textContent = `${baseRate.toFixed(3)} events/year`;
+            document.getElementById('adjustedRate').textContent = `${adjustedRate.toFixed(3)} events/year`;
+            document.getElementById('seasonalFactor').textContent = `${seasonalMultiplier.toFixed(2)}×`;
+            document.getElementById('region').textContent = region.replace(/_/g, ' ');
+
+            document.getElementById('impactType').textContent = downtimeData.impactType;
+            document.getElementById('impactProbability').textContent = `${downtimeData.probability}%`;
+            document.getElementById('capacityReduction').textContent = `${downtimeData.capacityReduction}%`;
+            document.getElementById('availableCapacity').textContent = `${availableCapacity}%`;
+            document.getElementById('durationDisplay').textContent = `${actualDuration.toFixed(1)} days`;
+            document.getElementById('impactNotes').textContent = downtimeData.notes || '-';
+
+            // Progress bar
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${Math.min(probability * 100, 100)}%`;
+            progressBar.textContent = `${(probability * 100).toFixed(1)}%`;
+
+            // Recommendations — all phrased conditionally to separate frequency from impact
+            const recommendations = [];
+            const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+            // ── Frequency-based recommendations (how likely is an event?) ────
+            if (riskLevel === 'CRITICAL') {
+                recommendations.push(`Disruption frequency is CRITICAL (${adjustedRate.toFixed(2)} events/yr) — a disruption is likely within the planning window. Strongly consider alternative routing or rescheduling.`);
+            } else if (riskLevel === 'HIGH') {
+                recommendations.push(`Disruption frequency is HIGH (${adjustedRate.toFixed(2)} events/yr) — consider alternative routes or adjust timing to reduce exposure.`);
+            } else if (riskLevel === 'MODERATE') {
+                recommendations.push(`Disruption frequency is MODERATE (${adjustedRate.toFixed(2)} events/yr) — plan contingencies and allow schedule buffers.`);
+            } else if (riskLevel === 'LOW') {
+                recommendations.push(`Disruption frequency is LOW (${adjustedRate.toFixed(2)} events/yr) — this node is unlikely to cause a disruption during the planning window.`);
+            }
+
+            // ── Seasonal recommendations ─────────────────────────────────────
+            if (seasonalMultiplier > 2.0) {
+                recommendations.push(`Seasonal peak in ${monthNames[month-1]} (${seasonalMultiplier.toFixed(1)}× above annual average) — if scheduling is flexible, a different month may substantially reduce risk.`);
+            } else if (seasonalMultiplier === 0) {
+                recommendations.push(`No historical events in ${monthNames[month-1]} for this event type — seasonal risk is effectively zero this month, though the base rate still applies.`);
+            }
+
+            // ── Impact-severity recommendations (what happens IF it occurs?) ─
+            // These are clearly framed as conditional on a disruption occurring
+            if (downtimeData.capacityReduction >= 100) {
+                recommendations.push(`IF a disruption occurs: full shutdown expected (${downtimeData.probability}% probability of shutdown-level impact) — ensure backup routes are identified in advance.`);
+            } else if (downtimeData.capacityReduction >= 50) {
+                recommendations.push(`IF a disruption occurs: significant capacity reduction (${downtimeData.capacityReduction}% reduction, ${availableCapacity}% throughput remaining) — plan for reduced flow.`);
+            }
+
+            if (actualDuration > 20) {
+                recommendations.push(`IF a disruption occurs: typical duration is ${Math.ceil(actualDuration)} days — a disruption at this node would require substantial rerouting, not just a short delay.`);
+            } else if (actualDuration > 7) {
+                recommendations.push(`IF a disruption occurs: typical duration is ${Math.ceil(actualDuration)} days — allow buffer time in the schedule.`);
+            } else if (actualDuration > 0) {
+                recommendations.push(`IF a disruption occurs: typical duration is ${Math.ceil(actualDuration)} days — relatively short recovery expected.`);
+            }
+
+            // ── Data quality note ────────────────────────────────────────────
+            if (!hasExactData) {
+                recommendations.push("Note: no exact historical records for this location/event-type/mode combination — the base rate is estimated from regional defaults. Results are indicative.");
+            }
+
+            if (recommendations.length === 0) {
+                recommendations.push("Risk is acceptable for normal operations — proceed with standard planning.");
+            }
+
+            const recList = document.getElementById('recommendationList');
+            recList.innerHTML = '';
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recList.appendChild(li);
+            });
+
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ── CORRIDOR DATA (Baltic-Ukraine extension) ──────────────────────────
+        // Derived from baltic_ukraine_corridor_events.csv (14 events, 1.84yr window)
+        const corridorData = {
+            baseRates: {
+                // ── v1.6 corridor nodes ──────────────────────────────────────
+                "NODE_EE_TALLINN_MUUGA_accident_waterway":            0.5435,
+                "NODE_EE_TALLINN_MUUGA_border_disruption_waterway":   0.5435,
+                "NODE_FI_HELSINKI_VUOSAARI_strike_waterway":          0.5435,
+                "NODE_LT_KLAIPEDA_PORT_flood_waterway":               0.5435,
+                "NODE_LT_PL_BORDER_KALVARIJA_border_disruption_road": 1.0871,
+                "NODE_PL_UA_BORDER_DOROHUSK_border_disruption_road":  1.6306,
+                "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA_border_disruption_rail": 0.5435,
+                "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI_border_disruption_road":  2.1741,
+                // ── v1.8 additions: Central/Eastern Europe nodes ─────────────
+                "NODE_DE_BERLIN_strike_rail":                         0.4223,
+                "NODE_PL_KRAKOW_flood_rail":                          0.1408,
+                "NODE_PL_RZESZOW_strike_road":                        0.1408,
+                "NODE_PL_RZESZOW_flood_road":                         0.1408,
+                "NODE_PL_WARSAW_strike_road":                         0.1408,
+                "NODE_PL_WARSAW_flood_all":                           0.1408,
+                "NODE_PL_GDANSK_PORT_accident_waterway":              0.1408,
+                "NODE_PL_GDANSK_PORT_flood_all":                      0.4223,
+                // ── v1.8 additions: Ukrainian nodes (incl. conflict_disruption)
+                "NODE_UA_LVIV_flood_road":                            0.1408,
+                "NODE_UA_LVIV_conflict_disruption_all":               0.7038,
+                "NODE_UA_DNIPRO_conflict_disruption_road":            0.4223,
+                "NODE_UA_DNIPRO_conflict_disruption_rail":            0.1408
+            },
+            seasonalPatterns: {
+                // ── Baltic-Ukraine corridor ──────────────────────────────────
+                "Baltic_Ukraine_Corridor_border_disruption":
+                    [1.091, 2.182, 2.182, 0.0, 0.0, 0.0, 1.091, 0.0, 0.0, 1.091, 3.273, 1.091],
+                "Baltic_Ukraine_Corridor_strike":
+                    [0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                "Baltic_Ukraine_Corridor_accident":
+                    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0, 0.0, 0.0],
+                "Baltic_Ukraine_Corridor_flood":
+                    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0],
+                // ── Germany rail (Berlin) ────────────────────────────────────
+                // 3 strikes: Jan 2023, Mar 2024, Mar 2024 — strong Jan/Mar spike
+                "Germany_rail_strike":
+                    [4.0, 0.0, 8.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                // ── Central Poland (Warsaw, Rzeszów, Kraków) ─────────────────
+                // Strikes: Nov 2023 (road haulage). Floods: Sep 2024 (Odra/Vistula basin)
+                "Central_Poland_strike":
+                    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0],
+                "Central_Poland_flood":
+                    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0, 0.0, 0.0],
+                // ── Ukraine (Lviv, Dnipro) — conflict_disruption ─────────────
+                // 9 events Feb–Nov 2022–2025; Nov peak (2 events), zero Jan/May/Oct/Dec
+                "Ukraine_conflict_disruption":
+                    [0.0, 1.333, 1.333, 1.333, 0.0, 1.333, 1.333, 1.333, 1.333, 0.0, 2.667, 0.0],
+                // Ukraine flood: single event Jul 2025 (Lviv)
+                "Ukraine_flood":
+                    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+            },
+            locationToRegion: {
+                // Baltic-Ukraine corridor nodes
+                "NODE_EE_TALLINN_MUUGA":                  "Baltic_Ukraine_Corridor",
+                "NODE_FI_HELSINKI_VUOSAARI":              "Baltic_Ukraine_Corridor",
+                "NODE_LT_KLAIPEDA_PORT":                  "Baltic_Ukraine_Corridor",
+                "NODE_LT_PL_BORDER_KALVARIJA":            "Baltic_Ukraine_Corridor",
+                "NODE_PL_UA_BORDER_DOROHUSK":             "Baltic_Ukraine_Corridor",
+                "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA":      "Baltic_Ukraine_Corridor",
+                "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI":       "Baltic_Ukraine_Corridor",
+                // v1.8 nodes
+                "NODE_DE_BERLIN":                         "Germany_rail",
+                "NODE_PL_WARSAW":                         "Central_Poland",
+                "NODE_PL_RZESZOW":                        "Central_Poland",
+                "NODE_PL_KRAKOW":                         "Central_Poland",
+                "NODE_UA_LVIV":                           "Ukraine",
+                "NODE_UA_DNIPRO":                         "Ukraine"
+            },
+            downtimeMapping: {
+                "border_disruption_road": {
+                    impactType: "Shutdown", capacityReduction: 100,
+                    durationMultiplier: 1.0, baseDuration: 40.0,
+                    probability: 80.0, notes: "Border crossing blocked"
+                },
+                "border_disruption_rail": {
+                    impactType: "Shutdown", capacityReduction: 100,
+                    durationMultiplier: 1.0, baseDuration: 40.0,
+                    probability: 75.0, notes: "Rail crossing blocked"
+                },
+                "border_disruption_waterway": {
+                    impactType: "Reduced Capacity", capacityReduction: 60,
+                    durationMultiplier: 1.0, baseDuration: 14.0,
+                    probability: 60.0, notes: "Port congestion / overflow"
+                },
+                "conflict_disruption_road": {
+                    impactType: "Shutdown", capacityReduction: 100,
+                    durationMultiplier: 1.0, baseDuration: 1.0,
+                    probability: 95.0, notes: "Active conflict / infrastructure strike"
+                },
+                "conflict_disruption_rail": {
+                    impactType: "Shutdown", capacityReduction: 100,
+                    durationMultiplier: 1.0, baseDuration: 1.0,
+                    probability: 95.0, notes: "Active conflict / rail infrastructure strike"
+                },
+                "conflict_disruption_all": {
+                    impactType: "Shutdown", capacityReduction: 100,
+                    durationMultiplier: 1.0, baseDuration: 1.0,
+                    probability: 95.0, notes: "Active conflict — all modes affected"
+                }
+            }
+        };
+
+        // Merge corridor data into appData on load
+        function mergeCorridorData() {
+            Object.assign(appData.baseRates, corridorData.baseRates);
+            Object.assign(appData.seasonalPatterns, corridorData.seasonalPatterns);
+            Object.assign(appData.locationToRegion, corridorData.locationToRegion);
+            Object.assign(appData.downtimeMapping, corridorData.downtimeMapping);
+        }
+
+        // ── SCENARIO CONFIGURATIONS ───────────────────────────────────────────
+        const SCENARIOS = {
+            helsinki_dnipro: {
+                title: "Helsinki \u2192 Dnipro",
+                subtitle: "Humanitarian aid: rescue vehicles (ambulances + fire truck)",
+                urgency: "STANDARD",
+                defaultMonth: 11,
+                cargo: "Rescue vehicles",
+                disruption: {
+                    nodeId: "NODE_LT_PL_BORDER_KALVARIJA",
+                    label: "Kalvarija-Budzisko (LT-PL border)",
+                    narrative: "The Kalvarija-Budzisko crossing is blocked. This narrow corridor between Kaliningrad and Belarus is the sole overland route from the Baltic States into Poland. The route must divert via Klaiп\u0117da ferry to Gda\u0144sk, bypassing the crossing entirely."
+                },
+                primary: [
+                    { nodeId: "NODE_FI_HELSINKI_VANTAA",              label: "Helsinki / Vantaa warehouse", country: "FI", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "all" }] },
+                    { nodeId: "NODE_FI_HELSINKI_VUOSAARI",             label: "Vuosaari Harbour", country: "FI", mode: "ferry",
+                      eventTypes: [{ type: "strike", mode: "waterway" }] },
+                    { nodeId: "NODE_EE_TALLINN_MUUGA",                 label: "Muuga Cargo Port, Tallinn", country: "EE", mode: "ferry",
+                      eventTypes: [{ type: "border_disruption", mode: "waterway" }, { type: "accident", mode: "waterway" }],
+                      multiType: true },
+                    { nodeId: "NODE_LV_RIGA",                          label: "Riga", country: "LV", mode: "road",
+                      eventTypes: [{ type: "flood", mode: "road" }] },
+                    { nodeId: "NODE_LT_KAUNAS",                        label: "Kaunas", country: "LT", mode: "road",
+                      eventTypes: [{ type: "flood", mode: "road" }] },
+                    { nodeId: "NODE_LT_PL_BORDER_KALVARIJA",           label: "Kalvarija-Budzisko (LT-PL)", country: "LT/PL", mode: "road",
+                      eventTypes: [{ type: "border_disruption", mode: "road" }], isDisruptionPoint: true },
+                    { nodeId: "NODE_PL_WARSAW",                        label: "Warsaw", country: "PL", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "all" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_LUBLIN",                        label: "Lublin", country: "PL", mode: "road",
+                      eventTypes: [{ type: "flood", mode: "road" }] },
+                    { nodeId: "NODE_PL_RZESZOW",                       label: "Rzesz\u00f3w", country: "PL", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI",      label: "Medyka-Shehyni (PL-UA)", country: "PL/UA", mode: "road",
+                      eventTypes: [{ type: "border_disruption", mode: "road" }] },
+                    { nodeId: "NODE_UA_LVIV",                          label: "Lviv", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "all" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_UA_DNIPRO",                        label: "Dnipro", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "road" }] }
+                ],
+                alternative: [
+                    { nodeId: "NODE_LT_KLAIPEDA_PORT",                 label: "Klaiр\u0117da Port", country: "LT", mode: "ferry",
+                      eventTypes: [{ type: "flood", mode: "waterway" }] },
+                    { nodeId: "NODE_PL_GDANSK_PORT",                   label: "Gda\u0144sk Port", country: "PL", mode: "ferry",
+                      eventTypes: [{ type: "flood", mode: "all" }, { type: "accident", mode: "waterway" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_WARSAW",                        label: "Warsaw", country: "PL", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "all" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_LUBLIN",                        label: "Lublin", country: "PL", mode: "road",
+                      eventTypes: [{ type: "flood", mode: "road" }] },
+                    { nodeId: "NODE_PL_RZESZOW",                       label: "Rzesz\u00f3w", country: "PL", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI",      label: "Medyka-Shehyni (PL-UA)", country: "PL/UA", mode: "road",
+                      eventTypes: [{ type: "border_disruption", mode: "road" }] },
+                    { nodeId: "NODE_UA_LVIV",                          label: "Lviv", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "all" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_UA_DNIPRO",                        label: "Dnipro", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "road" }] }
+                ]
+            },
+
+            berlin_dnipro: {
+                title: "Berlin \u2192 Dnipro",
+                subtitle: "Humanitarian aid: temperature-sensitive vaccines",
+                urgency: "URGENT",
+                defaultMonth: 2,
+                cargo: "Vaccines (cold chain)",
+                disruption: {
+                    nodeId: "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA",
+                    label: "Medyka-Mostyska II (PL-UA rail)",
+                    narrative: "Medyka-Mostyska II rail crossing is blocked. Polish farmer protests and staffing gaps have halted rail freight. The LSP activates Slava Trucking Services for a mode switch to road. Note: the alternative road crossing at Medyka-Shehyni also carries HIGH border disruption risk."
+                },
+                primary: [
+                    { nodeId: "NODE_DE_BERLIN",                        label: "Berlin", country: "DE", mode: "rail",
+                      eventTypes: [{ type: "strike", mode: "rail" }] },
+                    { nodeId: "NODE_PL_KRAKOW",                        label: "Krak\u00f3w", country: "PL", mode: "rail",
+                      eventTypes: [{ type: "flood", mode: "rail" }] },
+                    { nodeId: "NODE_PL_RZESZOW",                       label: "Rzesz\u00f3w", country: "PL", mode: "rail",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA",     label: "Medyka-Mostyska II (PL-UA)", country: "PL/UA", mode: "rail",
+                      eventTypes: [{ type: "border_disruption", mode: "rail" }], isDisruptionPoint: true },
+                    { nodeId: "NODE_UA_LVIV",                          label: "Lviv", country: "UA", mode: "rail",
+                      eventTypes: [{ type: "conflict_disruption", mode: "all" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_UA_DNIPRO",                        label: "Dnipro", country: "UA", mode: "rail",
+                      eventTypes: [{ type: "conflict_disruption", mode: "rail" }] }
+                ],
+                alternative: [
+                    { nodeId: "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA",     label: "Medyka-Mostyska II \u2014 mode switch", country: "PL/UA", mode: "road",
+                      eventTypes: [{ type: "border_disruption", mode: "rail" }], isDisruptionPoint: true },
+                    { nodeId: "NODE_PL_RZESZOW",                       label: "Rzesz\u00f3w (Slava Trucking)", country: "PL", mode: "road",
+                      eventTypes: [{ type: "strike", mode: "road" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI",      label: "Medyka-Shehyni (PL-UA road)", country: "PL/UA", mode: "road",
+                      eventTypes: [{ type: "border_disruption", mode: "road" }] },
+                    { nodeId: "NODE_UA_LVIV",                          label: "Lviv", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "all" }, { type: "flood", mode: "road" }],
+                      multiType: true },
+                    { nodeId: "NODE_UA_DNIPRO",                        label: "Dnipro", country: "UA", mode: "road",
+                      eventTypes: [{ type: "conflict_disruption", mode: "road" }] }
+                ]
+            }
+        };
+
+        // ── SCENARIO STATE ────────────────────────────────────────────────────
+        let activeScenario = null;
+        let disruptionActive = false;
+
+        const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const MONTH_FULL  = ['January','February','March','April','May','June',
+                             'July','August','September','October','November','December'];
+
+        // ── CORE LEG RISK CALCULATION ─────────────────────────────────────────
+        // Returns { prob, adjustedRate, baseRate, seasonalMult, riskLevel,
+        //           region, hasData, eventType, mode }
+        function calcLegRisk(nodeId, eventType, mode, month) {
+            const region = appData.locationToRegion[nodeId] || "General_European";
+            const rateKey = `${nodeId}_${eventType}_${mode}`;
+            let baseRate = appData.baseRates[rateKey];
+            let hasData = true;
+            if (baseRate === undefined) {
+                baseRate = 0.15;
+                hasData = false;
+            }
+            const seasonalKey = `${region}_${eventType}`;
+            const seasonalArr  = appData.seasonalPatterns[seasonalKey];
+            const seasonalMult = (seasonalArr && seasonalArr[month - 1] !== undefined)
+                                  ? seasonalArr[month - 1] : 1.0;
+            const adjustedRate = baseRate * seasonalMult;
+            const durationDays = 3; // per-leg transit window
+            const t = durationDays / 365.25;
+            const prob = 1 - Math.exp(-adjustedRate * t);
+            let riskLevel = "low";
+            if      (eventType === 'conflict_disruption') riskLevel = "conflict";
+            else if (adjustedRate >= 1.20) riskLevel = "critical";
+            else if (adjustedRate >= 0.60) riskLevel = "high";
+            else if (adjustedRate >= 0.30) riskLevel = "moderate";
+            return { prob, adjustedRate, baseRate, seasonalMult, riskLevel, region, hasData, eventType, mode };
+        }
+
+        // For a leg with potentially multiple event types, return
+        // dominant (single) prob and cumulative prob
+        function calcLegMulti(leg, month, cumulative) {
+            const results = leg.eventTypes.map(et => calcLegRisk(leg.nodeId, et.type, et.mode, month));
+            // dominant = highest adjusted rate
+            const dominant = results.reduce((a, b) => a.adjustedRate > b.adjustedRate ? a : b);
+            if (!cumulative || results.length === 1) return { primary: dominant, allResults: results, usedCumul: false };
+            // cumulative: 1 - prod(1 - P_i)
+            const cumProb = 1 - results.reduce((acc, r) => acc * (1 - r.prob), 1);
+            const cumResult = { ...dominant, prob: cumProb, usedCumul: true };
+            return { primary: cumResult, allResults: results, usedCumul: true };
+        }
+
+        // Composite route probability: 1 - prod(1 - P_leg)
+        function compositeProb(legProbs) {
+            return 1 - legProbs.reduce((acc, p) => acc * (1 - p), 1);
+        }
+
+        // ── RENDERING ─────────────────────────────────────────────────────────
+        function riskColor(level) {
+            return { low: '#4caf50', moderate: '#ff9800', high: '#f44336', critical: '#9c27b0', conflict: '#b71c1c', default: '#9e9e9e' }[level] || '#9e9e9e';
+        }
+
+        function riskGradient(level) {
+            return {
+                low:      'linear-gradient(90deg,#4caf50,#66bb6a)',
+                moderate: 'linear-gradient(90deg,#ff9800,#ffa726)',
+                high:     'linear-gradient(90deg,#f44336,#ef5350)',
+                critical: 'linear-gradient(90deg,#9c27b0,#ab47bc)',
+                conflict: 'linear-gradient(90deg,#b71c1c,#e53935)',
+                default:  'linear-gradient(90deg,#9e9e9e,#bdbdbd)'
+            }[level] || 'linear-gradient(90deg,#9e9e9e,#bdbdbd)';
+        }
+
+        function compositeBarGradient(prob) {
+            if (prob < 0.3)  return 'linear-gradient(90deg,#667eea,#764ba2)';
+            if (prob < 0.55) return 'linear-gradient(90deg,#ff9800,#ffa726)';
+            return 'linear-gradient(90deg,#f44336,#9c27b0)';
+        }
+
+        function buildRouteColumn(legs, month, cumulative, title, isAlt) {
+            const isCumul = cumulative;
+            const legCalcs = legs.map(leg => calcLegMulti(leg, month, isCumul));
+            const probs = legCalcs.map(c => c.primary.prob);
+            const comp  = compositeProb(probs);
+            const compPct = (comp * 100).toFixed(1);
+            const titleClass = isAlt ? 'alt' : '';
+
+            // Check if any leg changed due to toggle (for the finding note)
+            const anyDelta = isCumul && legCalcs.some(c => c.usedCumul && c.allResults.length > 1 &&
+                Math.abs(c.primary.prob - c.allResults.reduce((a,b)=>a.adjustedRate>b.adjustedRate?a:b,{adjustedRate:-1,prob:0}).prob) > 0.001);
+
+            let rows = '';
+            legs.forEach((leg, i) => {
+                const calc = legCalcs[i];
+                const r = calc.primary;
+                const pct = (r.prob * 100).toFixed(1);
+                const barPct = Math.min(r.prob * 100 * 4, 100).toFixed(0); // scale bar for visibility
+                const isDisrupt = leg.isDisruptionPoint;
+                const rowClass = isDisrupt
+                    ? ' class="disruption-leg clickable-leg"'
+                    : ' class="clickable-leg"';
+                const disruptIcon = isDisrupt ? ' &#9888;' : '';
+                // Primary event type for drill-down is the dominant one
+                const primaryEt = leg.eventTypes[0];
+                const drillCall = `drillDown('${leg.nodeId}','${leg.label}','${primaryEt.type}','${primaryEt.mode}',${month})`;
+
+                // Multi-type badge
+                let multiNote = '';
+                if (leg.multiType && calc.allResults.length > 1) {
+                    const types = leg.eventTypes.map(e => e.type).join(' + ');
+                    multiNote = `<span class="multi-type-badge" title="Multiple documented risk types: ${types}">&#8853; multi</span>`;
+                }
+
+                // Data note
+                const dataNote = r.hasData ? '' : '<div class="data-note">est. (no events)</div>';
+
+                rows += `<tr${rowClass} onclick="${drillCall}" id="leg-row-${leg.nodeId.replace(/[^a-zA-Z0-9]/g,'-')}">
+                    <td class="leg-label">
+                        <span>${i+1}. ${leg.label}${disruptIcon}</span>
+                        <span class="leg-country">${leg.country} &bull; ${leg.mode}</span>
+                        ${dataNote}
+                    </td>
+                    <td>
+                        <span class="risk-pill ${r.riskLevel}">${r.riskLevel.toUpperCase()}</span>
+                        ${multiNote}
+                    </td>
+                    <td>
+                        <div class="leg-risk-bar">
+                            <div class="leg-risk-fill" style="width:${barPct}%;background:${riskGradient(r.riskLevel)}"></div>
+                        </div>
+                        <span class="leg-prob">${pct}%</span>
+                    </td>
+                    <td style="font-size:0.8em;color:#888">${r.adjustedRate.toFixed(3)}/yr</td>
+                </tr>`;
+            });
+
+            // Cumulative finding note
+            const findingText = (isCumul && !anyDelta)
+                ? 'Toggle note: no delta in any month &mdash; the two documented risk types at Muuga (border disruption and accident) are mutually exclusive by season. This is itself a finding: these risks do not compound, they alternate.'
+                : '';
+            const findingClass = (isCumul && !anyDelta) ? 'cumul-finding visible' : 'cumul-finding';
+
+            return `
+            <div>
+                <div class="route-column-title ${titleClass}">${title}</div>
+                <div class="composite-bar-wrap">
+                    <div class="composite-label">
+                        <span>Composite route disruption probability</span>
+                        <strong>${compPct}%</strong>
+                    </div>
+                    <div class="composite-bar">
+                        <div class="composite-fill" style="width:${Math.min(comp*100,100).toFixed(1)}%;background:${compositeBarGradient(comp)}"></div>
+                    </div>
+                    <div class="${findingClass}" style="margin-top:6px">${findingText}</div>
+                </div>
+                <table class="leg-table">
+                    <thead>
+                        <tr>
+                            <th>Node</th>
+                            <th>Risk level</th>
+                            <th>Prob (3d)</th>
+                            <th>Adj. rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <div class="drill-hint">&#8617; Click any row to drill down in the single-node calculator below</div>
+            </div>`;
+        }
+
+        function renderRouteTable() {
+            if (!activeScenario) return;
+            const sc = SCENARIOS[activeScenario];
+            const month = parseInt(document.getElementById('scenarioMonth').value);
+            const cumulative = document.getElementById('cumulToggle').checked;
+            const compare = document.getElementById('routeCompare');
+            const callout = document.getElementById('disruptCallout');
+
+            if (disruptionActive) {
+                compare.className = 'route-compare';
+                callout.className = 'disrupt-callout visible';
+                callout.innerHTML = `<strong>&#9888; Disruption at ${sc.disruption.label}</strong><br>${sc.disruption.narrative}`;
+                const primaryCol = buildRouteColumn(sc.primary, month, cumulative,
+                    '&#128204; Primary route (disrupted)', false);
+                const altCol = buildRouteColumn(sc.alternative, month, cumulative,
+                    '&#128260; Alternative route', true);
+                compare.innerHTML = primaryCol + altCol;
+            } else {
+                compare.className = 'route-compare single';
+                callout.className = 'disrupt-callout';
+                callout.innerHTML = '';
+                const primaryCol = buildRouteColumn(sc.primary, month, cumulative,
+                    '&#128204; Primary route', false);
+                compare.innerHTML = primaryCol;
+            }
+        }
+
+        // ── SCENARIO LOAD ─────────────────────────────────────────────────────
+        function loadScenario(key) {
+            activeScenario = key;
+            disruptionActive = false;
+            const sc = SCENARIOS[key];
+
+            // Update tabs
+            document.querySelectorAll('.scenario-tab').forEach(t => t.classList.remove('active'));
+            event.target.closest('.scenario-tab').classList.add('active');
+
+            // Set default month
+            const slider = document.getElementById('scenarioMonth');
+            slider.value = sc.defaultMonth;
+            document.getElementById('monthDisplay').textContent = MONTH_NAMES[sc.defaultMonth - 1];
+
+            // Meta chips
+            document.getElementById('scenarioMeta').style.display = 'flex';
+            document.getElementById('metaRoute').textContent = sc.title;
+            const urgEl = document.getElementById('metaUrgency');
+            urgEl.textContent = sc.urgency;
+            urgEl.className = 'meta-chip ' + (sc.urgency === 'URGENT' ? 'chip-urgency-urgent' : 'chip-urgency-standard');
+            document.getElementById('metaCargo').textContent = '📦 ' + sc.cargo;
+            document.getElementById('metaDisrupted').style.display = 'none';
+
+            // Disrupt button
+            const btn = document.getElementById('disruptBtn');
+            btn.style.display = 'inline-block';
+            btn.textContent = '\u26a0 Trigger disruption at ' + sc.disruption.label.split(' ')[0];
+            btn.className = 'disrupt-btn';
+
+            // Show route section
+            document.getElementById('routeSection').classList.add('visible');
+            document.getElementById('routeSectionTitle').textContent =
+                sc.title + ' \u2014 ' + MONTH_FULL[sc.defaultMonth - 1];
+
+            renderRouteTable();
+        }
+
+        // ── DISRUPTION TRIGGER ────────────────────────────────────────────────
+        function triggerDisruption() {
+            disruptionActive = !disruptionActive;
+            const btn = document.getElementById('disruptBtn');
+            const sc  = SCENARIOS[activeScenario];
+            if (disruptionActive) {
+                btn.textContent = '\u21ba Reset disruption';
+                btn.className = 'disrupt-btn active';
+                document.getElementById('metaDisrupted').style.display = 'inline-flex';
+            } else {
+                btn.textContent = '\u26a0 Trigger disruption at ' + sc.disruption.label.split(' ')[0];
+                btn.className = 'disrupt-btn';
+                document.getElementById('metaDisrupted').style.display = 'none';
+            }
+            renderRouteTable();
+        }
+
+        // ── MONTH SLIDER ──────────────────────────────────────────────────────
+        function onMonthSlide(val) {
+            document.getElementById('monthDisplay').textContent = MONTH_NAMES[val - 1];
+            if (activeScenario) {
+                document.getElementById('routeSectionTitle').textContent =
+                    SCENARIOS[activeScenario].title + ' \u2014 ' + MONTH_FULL[val - 1];
+                renderRouteTable();
+            }
+        }
+        // ── DRILL-DOWN LINK ───────────────────────────────────────────────────
+        // Nodes that have real rate data in corridorData but no legacy location match.
+        // These get the inline leg detail panel instead of the legacy calculator.
+        const CORRIDOR_ONLY_NODES = new Set([
+            'NODE_EE_TALLINN_MUUGA',
+            'NODE_LT_PL_BORDER_KALVARIJA',
+            'NODE_PL_UA_BORDER_MEDYKA_SHEHYNI',
+            'NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA',
+            'NODE_PL_UA_BORDER_DOROHUSK',
+            'NODE_LV_RIGA',
+            'NODE_LT_KAUNAS',
+            'NODE_FI_HELSINKI_VANTAA',
+            'NODE_PL_LUBLIN',
+            'NODE_UA_LVIV',
+            'NODE_UA_DNIPRO',
+            'NODE_DE_BERLIN',
+            'NODE_PL_WARSAW',
+            'NODE_PL_RZESZOW',
+            'NODE_PL_KRAKOW',
+        ]);
+        // location: exact string in appData.locations (or null if no match)
+        // proxy: true if the location is a regional approximation, not an exact match
+        // proxyNote: shown in the drill banner when proxy=true
+        const NODE_TO_LOCATION = {
+            // Exact matches
+            "NODE_FI_HELSINKI_VUOSAARI":  { location: "FS Terminals Finnsteve - Helsinki",                              proxy: false },
+            "NODE_LT_KLAIPEDA_PORT":      { location: "Port of Klaip\u0117da",                                          proxy: false },
+            "NODE_PL_GDANSK_PORT":        { location: "Port of Gda\u0144sk \u2013 Deepwater Container Terminal (Poland)", proxy: false },
+            // Same city / terminal area
+            "NODE_FI_HELSINKI_VANTAA":    { location: "FS Terminals Finnsteve - Helsinki",
+                                            proxy: true,  proxyNote: "Helsinki terminal used as proxy for Vantaa warehouse \u2014 same city, strike/flood risk profile applies" },
+            // Regional proxies \u2014 closest available location in dataset
+            "NODE_UA_LVIV":               { location: "Western Ukraine (incl. Lviv Oblast)",
+                                            proxy: true,  proxyNote: "Western Ukraine region used as proxy for Lviv — node has v1.8 conflict_disruption and flood data; legacy calculator shows regional rates" },
+            "NODE_UA_DNIPRO":             { location: "Western Ukraine (incl. Lviv Oblast)",
+                                            proxy: true,  proxyNote: "Western Ukraine region used as proxy for Dnipro — node has v1.8 conflict_disruption data; legacy calculator shows regional rates" },
+            "NODE_PL_RZESZOW":            { location: "Podkarpackie rail",
+                                            proxy: true,  proxyNote: "Podkarpackie rail used as proxy for Rzesz\u00f3w \u2014 node now has v1.8 strike and flood data; scenario player uses node-specific rates" },
+            "NODE_PL_KRAKOW":             { location: "Southern Poland rail corridors (Krak\u00f3w region)",
+                                            proxy: true,  proxyNote: "Southern Poland rail corridors \u2014 node now has v1.8 flood data; scenario player uses node-specific rates" },
+            "NODE_PL_WARSAW":             { location: "Southern Poland rail corridors (Krak\u00f3w region)",
+                                            proxy: true,  proxyNote: "Southern Poland rail corridors used as proxy for Warsaw \u2014 node now has v1.8 strike and flood data; scenario player uses node-specific rates" },
+            "NODE_PL_LUBLIN":             { location: "Southern Poland rail corridors (Krak\u00f3w region)",
+                                            proxy: true,  proxyNote: "Southern Poland rail corridors used as proxy for Lublin \u2014 no Lublin-specific data yet" },
+            "NODE_DE_BERLIN":             { location: "Hamburg-Maschen Marshalling Yard (Germany)",
+                                            proxy: true,  proxyNote: "Hamburg-Maschen used as proxy for Berlin \u2014 node now has v1.8 rail strike data; scenario player uses node-specific rates" },
+            // Corridor-only nodes with no usable location proxy
+            "NODE_EE_TALLINN_MUUGA":          { location: null, proxyNote: "Muuga is a corridor-only node \u2014 rates are from the extended dataset. No legacy location match." },
+            "NODE_LT_PL_BORDER_KALVARIJA":    { location: null, proxyNote: "Kalvarija-Budzisko is a corridor-only node \u2014 border disruption rates from extended dataset only." },
+            "NODE_PL_UA_BORDER_MEDYKA_SHEHYNI":  { location: null, proxyNote: "Medyka-Shehyni is a corridor-only node \u2014 border disruption rates from extended dataset only." },
+            "NODE_PL_UA_BORDER_MEDYKA_MOSTYSKA": { location: null, proxyNote: "Medyka-Mostyska II is a corridor-only node \u2014 border disruption rates from extended dataset only." },
+            "NODE_PL_UA_BORDER_DOROHUSK":        { location: null, proxyNote: "Dorohusk is a corridor-only node \u2014 border disruption rates from extended dataset only." },
+            // Truly unmapped \u2014 no dataset presence at all
+            "NODE_LV_RIGA":   { location: null, proxyNote: "No Latvia nodes in the dataset \u2014 calculator will use the default rate of 0.15 events/yr." },
+            "NODE_LT_KAUNAS": { location: null, proxyNote: "No Lithuania inland nodes in the dataset \u2014 calculator will use the default rate of 0.15 events/yr." }
+        };
+
+        // ── INLINE LEG DETAIL PANEL ───────────────────────────────────────────
+        function showLegDetail(leg, month) {
+            const cumulative = document.getElementById('cumulToggle').checked;
+            const calc       = calcLegMulti(leg, month, cumulative);
+            const r          = calc.primary;
+            const monthName  = MONTH_FULL[month - 1];
+
+            // Downtime info
+            const dominantEt   = leg.eventTypes.reduce((a, b) =>
+                calcLegRisk(leg.nodeId, a.type, a.mode, month).adjustedRate >=
+                calcLegRisk(leg.nodeId, b.type, b.mode, month).adjustedRate ? a : b);
+            const downtimeKey  = `${dominantEt.type}_${dominantEt.mode}`;
+            const downtime     = appData.downtimeMapping[downtimeKey] || {
+                impactType: 'Unknown', capacityReduction: 50,
+                probability: 50, baseDuration: 7, notes: '—'
+            };
+
+            // Build per-event-type breakdown rows
+            const etRows = leg.eventTypes.map(et => {
+                const rc = calcLegRisk(leg.nodeId, et.type, et.mode, month);
+                const pct = (rc.prob * 100).toFixed(2);
+                const isDom = et.type === dominantEt.type;
+                return `<div class='leg-detail-row'>
+                    <span class='leg-detail-key'>${et.type}${isDom ? ' ★' : ''}</span>
+                    <span class='leg-detail-val'>${pct}% &nbsp;<span style='color:#aaa;font-weight:400;font-size:0.9em'>(${rc.adjustedRate.toFixed(3)}/yr, ${rc.seasonalMult}× seasonal)</span></span>
+                </div>`;
+            }).join('');
+
+            // Conditional impact note
+            let impactNoteClass = 'leg-detail-impact-note';
+            let impactNote = '';
+            if (r.riskLevel === 'conflict') {
+                impactNoteClass += ' conflict';
+                impactNote = `Active conflict risk — if disrupted: ${downtime.impactType.toLowerCase()}, ~${Math.ceil(downtime.baseDuration)} day typical duration. ${downtime.notes}.`;
+            } else if (r.riskLevel === 'critical' || r.riskLevel === 'high') {
+                impactNoteClass += ' critical';
+                impactNote = `If disrupted: ${downtime.impactType.toLowerCase()}, ${downtime.capacityReduction}% capacity reduction, ~${Math.ceil(downtime.baseDuration)} day typical duration. ${downtime.notes}.`;
+            } else {
+                impactNote = `If disrupted: ${downtime.impactType.toLowerCase()}, ${downtime.capacityReduction}% capacity reduction, ~${Math.ceil(downtime.baseDuration)} day typical duration. ${downtime.notes}.`;
+            }
+
+            // Frequency interpretation
+            let freqNote = '';
+            if (r.adjustedRate === 0) {
+                freqNote = `No historical events of this type in ${monthName} — seasonal rate is zero. Base rate of ${r.baseRate.toFixed(3)} events/yr applies in active months.`;
+            } else if (r.riskLevel === 'conflict') {
+                freqNote = `Conflict disruption frequency: ${r.adjustedRate.toFixed(3)} events/yr in ${monthName} (${r.seasonalMult}× seasonal multiplier). This node is in an active conflict zone — disruption is a persistent background risk.`;
+            } else {
+                freqNote = `Adjusted frequency in ${monthName}: ${r.adjustedRate.toFixed(3)} events/yr (base ${r.baseRate.toFixed(3)} × ${r.seasonalMult}× seasonal). ${r.hasData ? 'Node-specific historical data.' : 'Regional default rate — no node-specific records yet.'}`;
+            }
+
+            document.getElementById('legDetailTitle').innerHTML =
+                `&#128204; ${leg.label} &nbsp;<span class='risk-pill ${r.riskLevel}' style='font-size:0.8em'>${r.riskLevel.toUpperCase()}</span>&nbsp; <span style='color:#aaa;font-weight:400;font-size:0.85em'>${monthName}</span>`;
+
+            document.getElementById('legDetailBody').innerHTML = `
+                <div class='leg-detail-grid'>
+                    <div>
+                        <div class='leg-detail-section'>Frequency (disruption likelihood)</div>
+                        ${etRows}
+                        ${calc.allResults.length > 1 ? `<div class='leg-detail-row'>
+                            <span class='leg-detail-key'>Cumulative (all types)</span>
+                            <span class='leg-detail-val'>${(r.prob*100).toFixed(2)}%</span>
+                        </div>` : ''}
+                        <div class='leg-detail-row' style='margin-top:4px'>
+                            <span class='leg-detail-key'>3-day transit probability</span>
+                            <span class='leg-detail-val' style='color:#667eea'>${(r.prob*100).toFixed(2)}%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class='leg-detail-section'>Severity — if a disruption occurs</div>
+                        <div class='leg-detail-row'>
+                            <span class='leg-detail-key'>Impact type</span>
+                            <span class='leg-detail-val'>${downtime.impactType}</span>
+                        </div>
+                        <div class='leg-detail-row'>
+                            <span class='leg-detail-key'>Capacity reduction</span>
+                            <span class='leg-detail-val'>${downtime.capacityReduction}%</span>
+                        </div>
+                        <div class='leg-detail-row'>
+                            <span class='leg-detail-key'>Shutdown probability</span>
+                            <span class='leg-detail-val'>${downtime.probability}% <span style='color:#aaa;font-weight:400;font-size:0.85em'>(given event)</span></span>
+                        </div>
+                        <div class='leg-detail-row'>
+                            <span class='leg-detail-key'>Typical duration</span>
+                            <span class='leg-detail-val'>${Math.ceil(downtime.baseDuration)} days</span>
+                        </div>
+                    </div>
+                </div>
+                <div class='${impactNoteClass}'>${freqNote}</div>
+                <div class='${impactNoteClass}' style='margin-top:6px'>${impactNote}</div>`;
+
+            const panel = document.getElementById('legDetailPanel');
+            panel.classList.add('visible');
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function closeLegDetail() {
+            document.getElementById('legDetailPanel').classList.remove('visible');
+            document.querySelectorAll('.leg-table tr').forEach(r => r.classList.remove('active-drill'));
+            activeDrillNodeId = null;
+        }
+
+        function drillDown(nodeId, label, eventType, mode, month) {
+            // Highlight the clicked row
+            document.querySelectorAll('.leg-table tr').forEach(r => r.classList.remove('active-drill'));
+            const rowEl = document.getElementById('leg-row-' + nodeId.replace(/[^a-zA-Z0-9]/g, '-'));
+            if (rowEl) rowEl.classList.add('active-drill');
+            activeDrillNodeId = nodeId;
+
+            // Find the full leg object from the active scenario
+            const sc = SCENARIOS[activeScenario];
+            const allLegs = [...sc.primary, ...(sc.alternative || [])];
+            const leg = allLegs.find(l => l.nodeId === nodeId);
+
+            // Corridor-only / v1.8 nodes → inline detail panel
+            if (CORRIDOR_ONLY_NODES.has(nodeId)) {
+                closeLegDetailSilent();
+                document.getElementById('drillBanner').classList.remove('visible');
+                if (leg) showLegDetail(leg, month);
+                return;
+            }
+
+            // Legacy-mapped nodes → scroll to single-node calculator
+            closeLegDetailSilent();
+            const mapping = NODE_TO_LOCATION[nodeId] || { location: null, proxyNote: 'No dataset entry for this node \u2014 default rate applies.' };
+            const locationStr = mapping.location;
+
+            document.getElementById('month').value = month;
+            const etSel = document.getElementById('eventType');
+            const legacyEventType = (eventType === 'border_disruption' || eventType === 'conflict_disruption') ? 'strike' : eventType;
+            etSel.value = legacyEventType;
+
+            const locSel = document.getElementById('location');
+            let locationSet = false;
+            if (locationStr) {
+                for (let opt of locSel.options) {
+                    if (opt.value === locationStr) { locSel.value = locationStr; locationSet = true; break; }
+                }
+            }
+
+            updateAvailableOptions();
+            const modeSel = document.getElementById('mode');
+            let modeSet = false;
+            for (let opt of modeSel.options) {
+                if (opt.value === mode) { modeSel.value = mode; modeSet = true; break; }
+            }
+            if (!modeSet) {
+                for (let opt of modeSel.options) {
+                    if (opt.value === 'all') { modeSel.value = 'all'; break; }
+                }
+            }
+
+            const banner   = document.getElementById('drillBanner');
+            const bannerTx = document.getElementById('drillBannerText');
+            banner.classList.add('visible');
+
+            if (locationSet && !mapping.proxy) {
+                calculateRisk();
+                bannerTx.innerHTML = `&#128204; <strong>${label}</strong> &mdash; exact dataset match, results updated below.`;
+            } else if (locationSet && mapping.proxy) {
+                calculateRisk();
+                bannerTx.innerHTML = `&#128204; <strong>${label}</strong> &mdash; <em>${mapping.proxyNote}</em> Results shown as proxy; rates are indicative.`;
+            } else {
+                const note = mapping.proxyNote || 'No location match in legacy dataset.';
+                bannerTx.innerHTML = `&#128204; <strong>${label}</strong> &mdash; ${note} Month and event type pre-set; select a location to explore.`;
+            }
+
+            document.querySelector('.calculator-divider').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeLegDetailSilent() {
+            document.getElementById('legDetailPanel').classList.remove('visible');
+        }
+
+        function clearDrill() {
+            document.getElementById('drillBanner').classList.remove('visible');
+            document.querySelectorAll('.leg-table tr').forEach(r => r.classList.remove('active-drill'));
+            activeDrillNodeId = null;
+        }
+    </script>
+</body>
+</html>
